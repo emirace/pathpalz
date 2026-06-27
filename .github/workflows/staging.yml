@@ -85,6 +85,50 @@ jobs:
               console.log("No next.config file found");
             }
           '
+      - name: Uncomment generateStaticParams for static export build
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            
+            function walk(dir) {
+              let results = [];
+              const list = fs.readdirSync(dir);
+              list.forEach(file => {
+                file = path.join(dir, file);
+                const stat = fs.statSync(file);
+                if (stat && stat.isDirectory()) {
+                  results = results.concat(walk(file));
+                } else if (file.endsWith("page.tsx") || file.endsWith("page.js")) {
+                  results.push(file);
+                }
+              });
+              return results;
+            }
+            
+            const pages = walk("src/app");
+            pages.forEach(file => {
+              let content = fs.readFileSync(file, "utf8");
+              if (content.includes("// export async function generateStaticParams")) {
+                const lines = content.split("\n");
+                let inside = false;
+                for (let i = 0; i < lines.length; i++) {
+                  if (lines[i].includes("generateStaticParams")) {
+                    inside = true;
+                  }
+                  if (inside) {
+                    if (lines[i].trim().startsWith("//")) {
+                      lines[i] = lines[i].replace(/\/\/\s?/, "");
+                    } else {
+                      inside = false;
+                    }
+                  }
+                }
+                fs.writeFileSync(file, lines.join("\n"), "utf8");
+                console.log(`Successfully uncommented generateStaticParams in ${file}`);
+              }
+            });
+          '
 
       - name: Build Next.js static export
         run: npm run build
