@@ -1,4 +1,4 @@
-name: test staging CI/CD to cPanel
+name: testing staging CI/CD to cPanel
 
 on:
   push:
