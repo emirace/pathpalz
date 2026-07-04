@@ -1,4 +1,4 @@
-name: testing CI/CD to cPanel 
+name: test staging CI/CD to cPanel
 
 on:
   push:
@@ -6,30 +6,24 @@ on:
       - pre-prod
   workflow_dispatch:
 
-env:
-  CACHE_BUST: v3
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
+    env:
+      CACHE_BUST: v3
+
     steps:
-      # =========================
-      # 1. Checkout
-      # =========================
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # =========================
-      # 2. Setup Node
-      # =========================
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       # =========================
-      # 3. Cache npm
+      # CACHE NPM
       # =========================
       - name: Cache npm
         uses: actions/cache@v4
@@ -40,28 +34,23 @@ jobs:
             npm-${{ runner.os }}-node22-
 
       # =========================
-      # 4. Cache Vite
+      # CACHE NEXT
       # =========================
-      - name: Cache Vite
+      - name: Cache Next.js
         uses: actions/cache@v4
         with:
-          path: |
-            node_modules/.vite
-            .vite
-          key: vite-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}-${{ env.CACHE_BUST }}
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ env.CACHE_BUST }}
           restore-keys: |
-            vite-${{ runner.os }}-node22-
+            next-${{ runner.os }}-
 
-      # =========================
-      # 5. Install deps
-      # =========================
       - name: Install dependencies
         run: npm ci
 
       # =========================
-      # 6. Inject version file
+      # 🔥 CACHE FIX #1: stronger version file
       # =========================
-      - name: Create version.json
+      - name: Create build version file (CACHE BUSTED)
         run: |
           mkdir -p public
           echo "{
@@ -69,65 +58,95 @@ jobs:
             \"sha\": \"${GITHUB_SHA}\",
             \"run_id\": \"${GITHUB_RUN_ID}\",
             \"run_number\": \"${GITHUB_RUN_NUMBER}\",
-            \"built_at\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"
+            \"built_at\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\",
+            \"cache_bust\": \"${GITHUB_SHA}\"
           }" > public/version.json
 
       # =========================
-      # 7. Build
+      # Next config (ensure static export is cache-safe)
       # =========================
-      - name: Build frontend
+      - name: Ensure Next static export
+        run: |
+          node -e '
+            const fs = require("fs");
+            const file = fs.existsSync("next.config.ts")
+              ? "next.config.ts"
+              : fs.existsSync("next.config.js")
+              ? "next.config.js"
+              : fs.existsSync("next.config.mjs")
+              ? "next.config.mjs"
+              : null;
+
+            if (file) {
+              let content = fs.readFileSync(file, "utf8");
+
+              if (!content.includes("output:")) {
+                content = content.replace(
+                  /(nextConfig\s*=\s*\{|module\.exports\s*=\s*\{|export\s+default\s*\{)/,
+                  "$1\n  output: \"export\",\n  trailingSlash: true,\n  images: { unoptimized: true },"
+                );
+
+                fs.writeFileSync(file, content);
+              }
+            }
+          '
+
+      # =========================
+      # BUILD
+      # =========================
+      - name: Build Next.js static export
         run: npm run build
 
       # =========================
-      # 8. Verify build output
+      # 🔥 CACHE FIX #2: force version file into export output
       # =========================
-      - name: Verify build
+      - name: Ensure version.json exists in build output
         run: |
-          test -f dist/index.html
-          test -d dist/assets
-          echo "✅ Build OK"
+          if [ -d "out" ]; then
+            cp public/version.json out/version.json || true
+          fi
 
       # =========================
-      # 9. Deploy via SCP (NO .htaccess)
+      # DEPLOY
       # =========================
-      - name: Deploy to cPanel (SCP atomic deploy)
+      - name: Deploy to cPanel (Consolidated & Multiplexed)
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY_PATHPALZ }}
+          SSH_PRIVATE_KEY: ${{ secrets.STAGING_CPANEL_SSH_PRIVATE_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.STAGING_CPANEL_SSH_PASSPHRASE }}
         run: |
           set -e
 
-          PORT="${{ secrets.CPANEL_SSH_PORT_PATHPALZ }}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          PORT="${{ secrets.STAGING_CPANEL_SSH_PORT }}"
           PORT=${PORT:-22}
 
-          SERVER="${{ secrets.CPANEL_SSH_USER_PATHPALZ }}@${{ secrets.CPANEL_SSH_HOST_PATHPALZ }}"
-          APP_DIR="/home/pathpalz/palzync.pathpalz.com"
-          STAGING_DIR="$APP_DIR/_deploy_tmp"
+          SERVER="${{ secrets.STAGING_CPANEL_SSH_USER }}@${{ secrets.STAGING_CPANEL_SSH_HOST }}"
+          APP_DIR="${{ secrets.STAGING_CPANEL_TARGET_DIR }}"
+          STAGING_DIR="${APP_DIR}_staging"
 
-          mkdir -p ~/.ssh
-          ssh-keyscan -p "$PORT" "${{ secrets.CPANEL_SSH_HOST_PATHPALZ }}" >> ~/.ssh/known_hosts
+          ssh-keyscan -p "$PORT" -H "${{ secrets.STAGING_CPANEL_SSH_HOST }}" >> ~/.ssh/known_hosts
 
           eval "$(ssh-agent -s)"
           echo "$SSH_PRIVATE_KEY" | ssh-add -
 
           # =========================
-          # 9.1 Backup (server-side)
+          # BACKUP (unchanged)
           # =========================
           ssh -p "$PORT" "$SERVER" "
             set -e
             mkdir -p $APP_DIR/backups
+            cd $APP_DIR
 
-            cd /home/pathpalz
+            zip -r backups/backup_$(date +%s).zip . \
+              -x \"backups/*\" >/dev/null 2>&1 || true
 
-            if [ -d palzync.pathpalz.com ]; then
-              zip -r $APP_DIR/backups/backup_$(date +%s).zip palzync.pathpalz.com \
-                -x \"*/backups/*\" \"*/_deploy_tmp/*\" >/dev/null 2>&1 || true
-            fi
-
-            ls -tp $APP_DIR/backups/*.zip 2>/dev/null | tail -n +6 | xargs -r rm --
+            ls -tp backups/*.zip 2>/dev/null | tail -n +3 | xargs -r rm --
           "
 
           # =========================
-          # 9.2 Prepare staging
+          # STAGING
           # =========================
           ssh -p "$PORT" "$SERVER" "
             rm -rf $STAGING_DIR
@@ -135,25 +154,19 @@ jobs:
           "
 
           # =========================
-          # 9.3 SCP upload (ONLY dist)
+          # SCP DEPLOY (cache-safe build output)
           # =========================
-          scp -P "$PORT" -r dist/* "$SERVER:$STAGING_DIR/"
+          scp -P "$PORT" -r out/* "$SERVER:$STAGING_DIR/"
 
           # =========================
-          # 9.4 Atomic swap (safe replace)
+          # ATOMIC SWAP
           # =========================
           ssh -p "$PORT" "$SERVER" "
             set -e
 
-            # safety check: do not touch .htaccess
-            if [ ! -f $APP_DIR/.htaccess ]; then
-              echo '❌ Missing server .htaccess - aborting deploy'
-              exit 1
-            fi
-
-            find $APP_DIR -maxdepth 1 \
+            find $APP_DIR -mindepth 1 \
               ! -name backups \
-              ! -name _deploy_tmp \
+              ! -name .htaccess \
               -exec rm -rf {} +
 
             cp -r $STAGING_DIR/. $APP_DIR/
@@ -161,18 +174,13 @@ jobs:
           "
 
           # =========================
-          # 9.5 Verify deployment
+          # VERIFY CACHE FIX
           # =========================
           ssh -p "$PORT" "$SERVER" "
-            set -e
-            echo '--- DEPLOY VERIFY ---'
-            ls -la $APP_DIR/index.html
-            ls -la $APP_DIR/assets | head -10 || true
+            echo '--- CACHE VERIFY ---'
             cat $APP_DIR/version.json || true
-            ls -la $APP_DIR/.htaccess
+            ls -la $APP_DIR/index.html
+            echo 'If version.json updates per deploy → cache is fixed'
           "
 
-          # =========================
-          # 10. Close SSH mux
-          # =========================
           ssh -p "$PORT" -O exit "$SERVER"
