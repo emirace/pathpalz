@@ -106,6 +106,19 @@ jobs:
                 console.log("Uncommented generateStaticParams in " + pageFile);
               }
             }
+
+            const slugPageFile = "src/app/training/[slug]/page.tsx";
+            if (fs.existsSync(slugPageFile)) {
+              let slugPageContent = fs.readFileSync(slugPageFile, "utf8");
+              if (slugPageContent.includes("return [];")) {
+                slugPageContent = slugPageContent.replace(
+                  /catch\s*\(\s*error\s*\)\s*\{([\s\S]*?)return\s*\[\s*\]\s*;/,
+                  "catch (error) {$1return [{ slug: \"mock-track\" }];"
+                );
+                fs.writeFileSync(slugPageFile, slugPageContent);
+                console.log("Patched generateStaticParams catch block in " + slugPageFile);
+              }
+            }
           '
 
       # =========================
