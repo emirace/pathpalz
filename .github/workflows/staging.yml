@@ -79,7 +79,12 @@ jobs:
             if (file) {
               let content = fs.readFileSync(file, "utf8");
 
-              if (!content.includes("output:")) {
+              const commentedRegex = /\/\/\s*output\s*:\s*["\x27]export["\x27],?/;
+              if (commentedRegex.test(content)) {
+                content = content.replace(commentedRegex, "output: \"export\",");
+                fs.writeFileSync(file, content);
+                console.log("Uncommented output: export");
+              } else if (!/^\s*output\s*:/m.test(content)) {
                 content = content.replace(
                   /(nextConfig\s*=\s*\{|module\.exports\s*=\s*\{|export\s+default\s*\{)/,
                   "$1\n  output: \"export\","
