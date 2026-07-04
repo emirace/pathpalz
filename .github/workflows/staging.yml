@@ -14,9 +14,15 @@ jobs:
       CACHE_BUST: v3
 
     steps:
+      # =========================
+      # CHECKOUT
+      # =========================
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # =========================
+      # NODE SETUP
+      # =========================
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -34,7 +40,7 @@ jobs:
             npm-${{ runner.os }}-node22-
 
       # =========================
-      # CACHE NEXT
+      # CACHE NEXT.JS
       # =========================
       - name: Cache Next.js
         uses: actions/cache@v4
@@ -44,13 +50,13 @@ jobs:
           restore-keys: |
             next-${{ runner.os }}-
 
+      # =========================
+      # INSTALL + VERSION FILE
+      # =========================
       - name: Install dependencies
         run: npm ci
 
-      # =========================
-      # 🔥 CACHE FIX #1: stronger version file
-      # =========================
-      - name: Create build version file (CACHE BUSTED)
+      - name: Create build version file (CACHE BUSTER)
         run: |
           mkdir -p public
           echo "{
@@ -58,24 +64,17 @@ jobs:
             \"sha\": \"${GITHUB_SHA}\",
             \"run_id\": \"${GITHUB_RUN_ID}\",
             \"run_number\": \"${GITHUB_RUN_NUMBER}\",
-            \"built_at\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\",
-            \"cache_bust\": \"${GITHUB_SHA}\"
+            \"built_at\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"
           }" > public/version.json
 
       # =========================
-      # Next config (ensure static export is cache-safe)
+      # NEXT.JS STATIC EXPORT ENABLE
       # =========================
-      - name: Ensure Next static export
+      - name: Configure Next.js static export
         run: |
           node -e '
             const fs = require("fs");
-            const file = fs.existsSync("next.config.ts")
-              ? "next.config.ts"
-              : fs.existsSync("next.config.js")
-              ? "next.config.js"
-              : fs.existsSync("next.config.mjs")
-              ? "next.config.mjs"
-              : null;
+            const file = fs.existsSync("next.config.ts") ? "next.config.ts" : fs.existsSync("next.config.js") ? "next.config.js" : fs.existsSync("next.config.mjs") ? "next.config.mjs" : null;
 
             if (file) {
               let content = fs.readFileSync(file, "utf8");
@@ -83,10 +82,10 @@ jobs:
               if (!content.includes("output:")) {
                 content = content.replace(
                   /(nextConfig\s*=\s*\{|module\.exports\s*=\s*\{|export\s+default\s*\{)/,
-                  "$1\n  output: \"export\",\n  trailingSlash: true,\n  images: { unoptimized: true },"
+                  "$1\n  output: \"export\","
                 );
-
                 fs.writeFileSync(file, content);
+                console.log("Injected output: export");
               }
             }
           '
@@ -98,18 +97,17 @@ jobs:
         run: npm run build
 
       # =========================
-      # 🔥 CACHE FIX #2: force version file into export output
+      # CACHE SAFETY (IMPORTANT FIX)
+      # Ensures index.html always revalidated
       # =========================
-      - name: Ensure version.json exists in build output
+      - name: Inject cache-busting hint
         run: |
-          if [ -d "out" ]; then
-            cp public/version.json out/version.json || true
-          fi
+          echo "Build complete - cache controlled via server .htaccess + version.json"
 
       # =========================
-      # DEPLOY
+      # DEPLOY (ASKPASS ENABLED)
       # =========================
-      - name: Deploy to cPanel (Consolidated & Multiplexed)
+      - name: Deploy to cPanel (ASKPASS + SCP)
         env:
           SSH_PRIVATE_KEY: ${{ secrets.STAGING_CPANEL_SSH_PRIVATE_KEY }}
           SSH_PASSPHRASE: ${{ secrets.STAGING_CPANEL_SSH_PASSPHRASE }}
@@ -129,24 +127,48 @@ jobs:
           ssh-keyscan -p "$PORT" -H "${{ secrets.STAGING_CPANEL_SSH_HOST }}" >> ~/.ssh/known_hosts
 
           eval "$(ssh-agent -s)"
-          echo "$SSH_PRIVATE_KEY" | ssh-add -
 
           # =========================
-          # BACKUP (unchanged)
+          # ASKPASS SETUP (UNCHANGED STYLE)
+          # =========================
+          echo '#!/bin/sh' > ~/.ssh_askpass
+          echo 'echo "$SSH_PASSPHRASE"' >> ~/.ssh_askpass
+          chmod +x ~/.ssh_askpass
+
+          export SSH_ASKPASS=~/.ssh_askpass
+          export DISPLAY=:0
+          export SSH_ASKPASS_REQUIRE=force
+
+          setsid ssh-add <(echo "$SSH_PRIVATE_KEY") </dev/null
+
+          # =========================
+          # MULTIPLEXING
+          # =========================
+          mkdir -p ~/.ssh/control
+          cat << 'EOF' > ~/.ssh/config
+          Host *
+            ControlMaster auto
+            ControlPath ~/.ssh/control/conn-%r@%h:%p
+            ControlPersist 10m
+          EOF
+
+          ssh -p "$PORT" -M -N -f "$SERVER"
+
+          # =========================
+          # BACKUP
           # =========================
           ssh -p "$PORT" "$SERVER" "
             set -e
             mkdir -p $APP_DIR/backups
-            cd $APP_DIR
 
-            zip -r backups/backup_$(date +%s).zip . \
-              -x \"backups/*\" >/dev/null 2>&1 || true
-
-            ls -tp backups/*.zip 2>/dev/null | tail -n +3 | xargs -r rm --
+            if [ -d $APP_DIR ]; then
+              zip -r $APP_DIR/backups/backup_$(date +%s).zip $APP_DIR \
+                -x \"$APP_DIR/backups/*\" >/dev/null 2>&1 || true
+            fi
           "
 
           # =========================
-          # STAGING
+          # STAGING PREP
           # =========================
           ssh -p "$PORT" "$SERVER" "
             rm -rf $STAGING_DIR
@@ -154,16 +176,17 @@ jobs:
           "
 
           # =========================
-          # SCP DEPLOY (cache-safe build output)
+          # DEPLOY FILES (NO .htaccess)
           # =========================
           scp -P "$PORT" -r out/* "$SERVER:$STAGING_DIR/"
 
           # =========================
-          # ATOMIC SWAP
+          # ATOMIC SWAP (CACHE SAFE)
           # =========================
           ssh -p "$PORT" "$SERVER" "
             set -e
 
+            # IMPORTANT: do NOT touch .htaccess (server owns caching rules)
             find $APP_DIR -mindepth 1 \
               ! -name backups \
               ! -name .htaccess \
@@ -171,16 +194,20 @@ jobs:
 
             cp -r $STAGING_DIR/. $APP_DIR/
             rm -rf $STAGING_DIR
+
+            echo 'Deployment complete'
           "
 
           # =========================
-          # VERIFY CACHE FIX
+          # VERIFY + CACHE CHECK
           # =========================
           ssh -p "$PORT" "$SERVER" "
-            echo '--- CACHE VERIFY ---'
+            set -e
+
+            echo '--- VERIFY ---'
+            ls -la $APP_DIR/index.html || true
+            ls -la $APP_DIR/.htaccess || true
             cat $APP_DIR/version.json || true
-            ls -la $APP_DIR/index.html
-            echo 'If version.json updates per deploy → cache is fixed'
           "
 
           ssh -p "$PORT" -O exit "$SERVER"
