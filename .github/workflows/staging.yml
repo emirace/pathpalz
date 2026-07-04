@@ -99,7 +99,7 @@ jobs:
               let pageContent = fs.readFileSync(pageFile, "utf8");
               if (pageContent.includes("// export async function generateStaticParams")) {
                 pageContent = pageContent.replace(
-                  /\/\/\s*export\s+async\s+function\s+generateStaticParams[\s\S]*?\n\/\/\s*\}/,
+                  /\/\/\s*export\s+async\s+function\s+generateStaticParams[\s\S]*?(?=\r?\n\s*export\s+default)/,
                   (match) => match.replace(/^\/\/\s?/gm, "")
                 );
                 fs.writeFileSync(pageFile, pageContent);
