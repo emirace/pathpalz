@@ -142,8 +142,6 @@ jobs:
           APP_DIR="${{ secrets.STAGING_CPANEL_TARGET_DIR }}"
           STAGING_DIR="${APP_DIR}_staging"
 
-          ssh-keyscan -p "$PORT" -H "${{ secrets.STAGING_CPANEL_SSH_HOST }}" >> ~/.ssh/known_hosts
-
           eval "$(ssh-agent -s)"
 
           # =========================
@@ -165,9 +163,13 @@ jobs:
           mkdir -p ~/.ssh/control
           cat << 'EOF' > ~/.ssh/config
           Host *
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
             ControlMaster auto
             ControlPath ~/.ssh/control/conn-%r@%h:%p
             ControlPersist 10m
+            ConnectTimeout 15
+            ServerAliveInterval 30
           EOF
 
           ssh -p "$PORT" -M -N -f "$SERVER"
