@@ -1,4 +1,4 @@
-name: Frontend CI/CD to cPanel (pre-prod)
+name: testing CI/CD to cPanel 
 
 on:
   push:
@@ -7,21 +7,30 @@ on:
   workflow_dispatch:
 
 env:
-  CACHE_BUST: v2
+  CACHE_BUST: v3
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
+      # =========================
+      # 1. Checkout
+      # =========================
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # =========================
+      # 2. Setup Node
+      # =========================
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # =========================
+      # 3. Cache npm
+      # =========================
       - name: Cache npm
         uses: actions/cache@v4
         with:
@@ -30,6 +39,9 @@ jobs:
           restore-keys: |
             npm-${{ runner.os }}-node22-
 
+      # =========================
+      # 4. Cache Vite
+      # =========================
       - name: Cache Vite
         uses: actions/cache@v4
         with:
@@ -40,23 +52,16 @@ jobs:
           restore-keys: |
             vite-${{ runner.os }}-node22-
 
+      # =========================
+      # 5. Install deps
+      # =========================
       - name: Install dependencies
         run: npm ci
 
-      # -----------------------------
-      # Ensure .htaccess exists
-      # -----------------------------
-      - name: Validate .htaccess exists
-        run: |
-          if [ ! -f public/.htaccess ]; then
-            echo "❌ Missing public/.htaccess"
-            exit 1
-          fi
-
-      # -----------------------------
-      # Inject version metadata
-      # -----------------------------
-      - name: Create version file
+      # =========================
+      # 6. Inject version file
+      # =========================
+      - name: Create version.json
         run: |
           mkdir -p public
           echo "{
@@ -67,35 +72,27 @@ jobs:
             \"built_at\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"
           }" > public/version.json
 
-      # -----------------------------
-      # Build
-      # -----------------------------
+      # =========================
+      # 7. Build
+      # =========================
       - name: Build frontend
         run: npm run build
 
-      # -----------------------------
-      # Ensure .htaccess is in dist
-      # -----------------------------
-      - name: Inject .htaccess into build
-        run: |
-          cp public/.htaccess dist/.htaccess
-
-      # -----------------------------
-      # Verify build integrity
-      # -----------------------------
-      - name: Verify build output
+      # =========================
+      # 8. Verify build output
+      # =========================
+      - name: Verify build
         run: |
           test -f dist/index.html
-          test -f dist/.htaccess
-          echo "✅ Build verified"
+          test -d dist/assets
+          echo "✅ Build OK"
 
-      # =============================
-      # DEPLOY VIA SCP (no rsync)
-      # =============================
+      # =========================
+      # 9. Deploy via SCP (NO .htaccess)
+      # =========================
       - name: Deploy to cPanel (SCP atomic deploy)
         env:
           SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY_PATHPALZ }}
-          SSH_PASSPHRASE: ${{ secrets.CPANEL_SSH_PASSPHRASE_PATHPALZ }}
         run: |
           set -e
 
@@ -110,48 +107,47 @@ jobs:
           ssh-keyscan -p "$PORT" "${{ secrets.CPANEL_SSH_HOST_PATHPALZ }}" >> ~/.ssh/known_hosts
 
           eval "$(ssh-agent -s)"
-
           echo "$SSH_PRIVATE_KEY" | ssh-add -
 
-          # -----------------------------
-          # Backup production
-          # -----------------------------
+          # =========================
+          # 9.1 Backup (server-side)
+          # =========================
           ssh -p "$PORT" "$SERVER" "
             set -e
             mkdir -p $APP_DIR/backups
+
             cd /home/pathpalz
 
             if [ -d palzync.pathpalz.com ]; then
               zip -r $APP_DIR/backups/backup_$(date +%s).zip palzync.pathpalz.com \
-              -x \"*/backups/*\" \"*/_deploy_tmp/*\" >/dev/null 2>&1 || true
+                -x \"*/backups/*\" \"*/_deploy_tmp/*\" >/dev/null 2>&1 || true
             fi
 
-            ls -tp $APP_DIR/backups/*.zip 2>/dev/null | tail -n +4 | xargs -r rm --
+            ls -tp $APP_DIR/backups/*.zip 2>/dev/null | tail -n +6 | xargs -r rm --
           "
 
-          # -----------------------------
-          # Prepare staging
-          # -----------------------------
+          # =========================
+          # 9.2 Prepare staging
+          # =========================
           ssh -p "$PORT" "$SERVER" "
             rm -rf $STAGING_DIR
             mkdir -p $STAGING_DIR
           "
 
-          # -----------------------------
-          # SCP deploy (build → staging)
-          # -----------------------------
+          # =========================
+          # 9.3 SCP upload (ONLY dist)
+          # =========================
           scp -P "$PORT" -r dist/* "$SERVER:$STAGING_DIR/"
-          scp -P "$PORT" dist/.htaccess "$SERVER:$STAGING_DIR/.htaccess"
 
-          # -----------------------------
-          # Atomic swap
-          # -----------------------------
+          # =========================
+          # 9.4 Atomic swap (safe replace)
+          # =========================
           ssh -p "$PORT" "$SERVER" "
             set -e
 
-            if [ ! -f $STAGING_DIR/.htaccess ]; then
-              echo '❌ Missing .htaccess - aborting deploy'
-              rm -rf $STAGING_DIR
+            # safety check: do not touch .htaccess
+            if [ ! -f $APP_DIR/.htaccess ]; then
+              echo '❌ Missing server .htaccess - aborting deploy'
               exit 1
             fi
 
@@ -164,16 +160,19 @@ jobs:
             rm -rf $STAGING_DIR
           "
 
-          # -----------------------------
-          # Verify deployment
-          # -----------------------------
+          # =========================
+          # 9.5 Verify deployment
+          # =========================
           ssh -p "$PORT" "$SERVER" "
             set -e
-            echo '--- VERIFY ---'
+            echo '--- DEPLOY VERIFY ---'
             ls -la $APP_DIR/index.html
-            ls -la $APP_DIR/.htaccess
+            ls -la $APP_DIR/assets | head -10 || true
             cat $APP_DIR/version.json || true
-            grep -i 'no-store\\|max-age\\|immutable' $APP_DIR/.htaccess || true
+            ls -la $APP_DIR/.htaccess
           "
 
+          # =========================
+          # 10. Close SSH mux
+          # =========================
           ssh -p "$PORT" -O exit "$SERVER"
