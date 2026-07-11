@@ -1,5 +1,7 @@
 "use client";
 
+import { SECTION_MAX_WIDTH } from "@/utils/layout";
+
 interface MotionStyles {
   floatMain: string;
   glowMain: string;
@@ -19,7 +21,12 @@ interface Props {
   onOpenModal: () => void;
 }
 
-export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenModal }: Props) {
+export function HeroSection({
+  typedWord,
+  seatsRemaining,
+  motionStyles,
+  onOpenModal,
+}: Props) {
   return (
     <div
       style={{
@@ -35,7 +42,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
         style={{
           position: "absolute",
           inset: 0,
-          backgroundImage: "radial-gradient(rgba(133,183,235,0.35) 1px, transparent 1px)",
+          backgroundImage:
+            "radial-gradient(rgba(133,183,235,0.35) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
           opacity: 0.13,
           animation: "gridPulse 5s ease-in-out infinite",
@@ -50,14 +58,17 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
           flexWrap: "wrap",
           alignItems: "center",
           gap: "clamp(22px, 4vw, 48px)",
-          padding: "clamp(28px, 4.5vw, 52px) clamp(20px, 4vw, 52px) clamp(20px, 3vw, 34px)",
+          padding:
+            "clamp(28px, 4.5vw, 52px) clamp(20px, 4vw, 52px) clamp(20px, 3vw, 34px)",
+          maxWidth: SECTION_MAX_WIDTH,
+          marginInline: "auto",
         }}
       >
         {/* Left side content */}
         <div style={{ flex: "1 1 340px", minWidth: "min(100%, 320px)" }}>
           <div
             style={{
-              font: "500 11px 'IBM Plex Mono', monospace",
+              font: "500 12px 'IBM Plex Mono', monospace",
               color: "#85B7EB",
               letterSpacing: ".12em",
               textTransform: "uppercase",
@@ -87,7 +98,7 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
             style={{
               fontFamily: "'Space Grotesk', sans-serif",
               fontWeight: 600,
-              fontSize: "clamp(32px, 5.4vw, 56px)",
+              fontSize: "clamp(36px, 5.8vw, 62px)",
               lineHeight: 1.04,
               letterSpacing: "-.024em",
               color: "#fff",
@@ -99,7 +110,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                 display: "block",
                 color: "#fff",
                 opacity: 0,
-                animation: "fadeSlideUp .6s cubic-bezier(.22,1,.36,1) both .18s",
+                animation:
+                  "fadeSlideUp .6s cubic-bezier(.22,1,.36,1) both .18s",
               }}
             >
               Zero experience.
@@ -116,7 +128,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
               <span>Real&nbsp;</span>
               <span
                 style={{
-                  background: "linear-gradient(100deg, #85B7EB, #fff 45%, #4FB79A)",
+                  background:
+                    "linear-gradient(100deg, #85B7EB, #fff 45%, #4FB79A)",
                   WebkitBackgroundClip: "text",
                   backgroundClip: "text",
                   WebkitTextFillColor: "transparent",
@@ -144,7 +157,7 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
 
           <p
             style={{
-              fontSize: "clamp(13px, 1.55vw, 15.5px)",
+              fontSize: "clamp(15px, 1.75vw, 17.5px)",
               color: "#B5D4F4",
               lineHeight: 1.65,
               maxWidth: "600px",
@@ -153,9 +166,10 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
               animation: "cascadeUp .7s cubic-bezier(.22,1,.36,1) both .6s",
             }}
           >
-            Live cohort training that turns complete beginners and career-changers into job-ready
-            developers and DevOps engineers — with a dedicated peer partner, weekly
-            accountability, and a real project shipped every single week.
+            Live cohort training that turns complete beginners and
+            career-changers into job-ready developers and DevOps engineers —
+            with a dedicated peer partner, weekly accountability, and a real
+            project shipped every single week.
           </p>
 
           <div
@@ -169,10 +183,10 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
             }}
           >
             <button
-              onClick={onOpenModal}
+              // onClick={onOpenModal}
               className="hover:bg-[#2E74BE] hover:-translate-y-0.5 transition-all duration-150"
               style={{
-                font: "600 13.5px 'IBM Plex Sans', sans-serif",
+                font: "600 15px 'IBM Plex Sans', sans-serif",
                 background: "#185FA5",
                 color: "#fff",
                 padding: "12px 22px",
@@ -185,9 +199,10 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
               Secure my August seat
             </button>
             <button
+              onClick={onOpenModal}
               className="hover:bg-white/8 transition-colors duration-150"
               style={{
-                font: "600 13.5px 'IBM Plex Sans', sans-serif",
+                font: "600 15px 'IBM Plex Sans', sans-serif",
                 color: "#DCEAF9",
                 padding: "12px 22px",
                 borderRadius: "10px",
@@ -196,13 +211,13 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                 cursor: "pointer",
               }}
             >
-              Download curriculum
+              Get Discount Code
             </button>
           </div>
 
           <div
             style={{
-              font: "500 12px 'IBM Plex Mono', monospace",
+              font: "500 13.5px 'IBM Plex Mono', monospace",
               color: "#85B7EB",
               display: "flex",
               alignItems: "center",
@@ -221,7 +236,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                 animation: "dotBlink 1.4s ease-in-out infinite",
               }}
             />
-            30 seats per cohort — {seatsRemaining} remaining · enrolment closes 28 July
+            30 seats per cohort — {seatsRemaining} remaining · enrolment closes
+            28 July
           </div>
         </div>
 
@@ -248,7 +264,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
               top: 0,
               right: "4%",
               borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(79,183,154,0.5), transparent 68%)",
+              background:
+                "radial-gradient(circle, rgba(79,183,154,0.5), transparent 68%)",
               filter: "blur(16px)",
               animation: motionStyles.blobA,
               pointerEvents: "none",
@@ -262,7 +279,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
               bottom: 0,
               left: 0,
               borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(24,95,165,0.6), transparent 66%)",
+              background:
+                "radial-gradient(circle, rgba(24,95,165,0.6), transparent 66%)",
               filter: "blur(18px)",
               animation: motionStyles.blobB,
               pointerEvents: "none",
@@ -320,14 +338,21 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                 borderRadius: "18px",
                 overflow: "hidden",
                 border: "1px solid rgba(255,255,255,0.14)",
-                boxShadow: "0 22px 60px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.07)",
+                boxShadow:
+                  "0 22px 60px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.07)",
                 animation: motionStyles.glowMain,
                 aspectRatio: "4/3",
                 background: "#0A3763",
                 position: "relative",
               }}
             >
-              <div style={{ position: "absolute", inset: 0, animation: motionStyles.kenBurns }}>
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  animation: motionStyles.kenBurns,
+                }}
+              >
                 <img
                   src="/new-hero.png"
                   alt="PathPalz Cohort"
@@ -361,7 +386,12 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                   animation: "dotBlink 1.4s infinite",
                 }}
               />
-              <span style={{ font: "600 11px 'IBM Plex Sans', sans-serif", color: "#2C2C2A" }}>
+              <span
+                style={{
+                  font: "600 12.5px 'IBM Plex Sans', sans-serif",
+                  color: "#2C2C2A",
+                }}
+              >
                 Live cohort
               </span>
             </div>
@@ -381,7 +411,7 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
             >
               <div
                 style={{
-                  font: "500 9px 'IBM Plex Mono', monospace",
+                  font: "500 11px 'IBM Plex Mono', monospace",
                   color: "#85B7EB",
                   letterSpacing: ".08em",
                   textTransform: "uppercase",
@@ -400,7 +430,12 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                 }}
               >
                 1,200+{" "}
-                <span style={{ font: "500 10px 'IBM Plex Mono', monospace", color: "#4FB79A" }}>
+                <span
+                  style={{
+                    font: "500 11px 'IBM Plex Mono', monospace",
+                    color: "#4FB79A",
+                  }}
+                >
                   projects
                 </span>
               </div>
@@ -416,7 +451,7 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                 border: "1px solid rgba(133,183,235,0.25)",
                 borderRadius: "9px",
                 padding: "7px 10px",
-                font: "500 10px 'IBM Plex Mono', monospace",
+                font: "500 11px 'IBM Plex Mono', monospace",
                 color: "#9FD0C4",
                 boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
                 animation: motionStyles.termFloat,
@@ -432,7 +467,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
                   whiteSpace: "nowrap",
                   verticalAlign: "bottom",
                   borderRight: "1.5px solid #4FB79A",
-                  animation: "typing 2.4s steps(18) 1.2s both, caret .8s step-end infinite",
+                  animation:
+                    "typing 2.4s steps(18) 1.2s both, caret .8s step-end infinite",
                 }}
               >
                 git push origin main
@@ -450,6 +486,8 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
           gap: "14px",
+          maxWidth: SECTION_MAX_WIDTH,
+          marginInline: "auto",
         }}
       >
         {[
@@ -486,7 +524,7 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
           >
             <div
               style={{
-                font: "500 10px 'IBM Plex Mono', monospace",
+                font: "500 11px 'IBM Plex Mono', monospace",
                 color: card.labelColor,
                 letterSpacing: ".08em",
                 textTransform: "uppercase",
@@ -499,19 +537,26 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
               style={{
                 fontFamily: "'Space Grotesk', sans-serif",
                 fontWeight: 600,
-                fontSize: "16px",
+                fontSize: "18px",
                 color: "#fff",
                 marginBottom: "6px",
               }}
             >
               {card.title}
             </div>
-            <div style={{ fontSize: "12.5px", color: "#B5D4F4", lineHeight: 1.55, marginBottom: "10px" }}>
+            <div
+              style={{
+                fontSize: "14px",
+                color: "#B5D4F4",
+                lineHeight: 1.55,
+                marginBottom: "10px",
+              }}
+            >
               {card.body}
             </div>
             <div
               style={{
-                font: "600 12px 'IBM Plex Sans', sans-serif",
+                font: "600 13.5px 'IBM Plex Sans', sans-serif",
                 color: "#85B7EB",
                 display: "flex",
                 alignItems: "center",
@@ -524,7 +569,16 @@ export function HeroSection({ typedWord, seatsRemaining, motionStyles, onOpenMod
         ))}
       </div>
 
-      <span data-hero-end="" style={{ position: "absolute", bottom: 0, left: 0, width: "1px", height: "1px" }} />
+      <span
+        data-hero-end=""
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          width: "1px",
+          height: "1px",
+        }}
+      />
     </div>
   );
 }
