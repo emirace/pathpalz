@@ -77,12 +77,9 @@ const OtpModal = ({ isOpen, onClose, email }: OtpModalProps) => {
       verifyOtpMutation.mutate(
         { email, otp: pasted },
         {
-          onSuccess: (data) => {
-            if (data.token) localStorage.setItem("authToken", data.token);
-            if (data.refresh_token)
-              localStorage.setItem("refreshToken", data.refresh_token);
+          onSuccess: () => {
             onClose();
-            router.push("/training");
+            router.push("/dashboard");
           },
           onError: (err: any) => {
             setError(
@@ -105,15 +102,7 @@ const OtpModal = ({ isOpen, onClose, email }: OtpModalProps) => {
     verifyOtpMutation.mutate(
       { email, otp: otpValue },
       {
-        onSuccess: (data) => {
-          console.log(data);
-          // Assuming data contains tokens based on standard practice
-          if (data.token) {
-            localStorage.setItem("authToken", data.token);
-          }
-          if (data.refresh_token) {
-            localStorage.setItem("refreshToken", data.refresh_token);
-          }
+        onSuccess: () => {
           onClose();
           router.push("/dashboard");
         },

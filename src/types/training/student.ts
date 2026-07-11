@@ -81,3 +81,49 @@ export interface IModuleSession {
     uploaded_at: string;
   }[];
 }
+
+export interface IStudentModuleProgressResponse {
+  filters: {
+    training_track_id: number;
+    type_id: number;
+    sub_type_id: number;
+    course_module_id: number;
+  };
+  total_modules: number;
+  completed_modules: number;
+  progress: number;
+  modules: {
+    module_id: number;
+    title: string;
+    training_track_id: number;
+    type_id: number;
+    sub_type_id: number;
+    is_completed: boolean;
+    instructor_marked: boolean;
+    completed_at: string | null;
+    sessions: IModuleSession[];
+  }[];
+}
+
+export interface IStudentModuleProgressByIdResponse {
+  success: boolean;
+  message: string;
+  total_students: number;
+  data: [
+    {
+      id: number;
+      user_id: number;
+      course_module_id: number;
+      status: string;
+      completed_at: string | null;
+      created_at: string;
+      updated_at: string;
+      student: {
+        id: number;
+        first_name: string;
+        last_name: string;
+        email: string;
+      };
+    },
+  ];
+}
