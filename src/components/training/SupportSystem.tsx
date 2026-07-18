@@ -1,5 +1,6 @@
 import Image from "next/image";
 import React from "react";
+import { SECTION_MAX_WIDTH } from "@/utils/layout";
 
 const features = [
   {
@@ -27,15 +28,15 @@ const features = [
 
 const photos1 = [
   { src: "/support_1.png", alt: "PathPalz peer partner", aspect: "3/4" },
+  { src: "/support_4.png", alt: "PathPalz support success", aspect: "4/3" },
+];
+const photos2 = [
+  { src: "/support_3.png", alt: "PathPalz code review", aspect: "4/3" },
   {
     src: "/support_2.png",
     alt: "PathPalz accountability manager",
     aspect: "4/3",
   },
-];
-const photos2 = [
-  { src: "/support_3.png", alt: "PathPalz code review", aspect: "4/3" },
-  { src: "/support_4.png", alt: "PathPalz support success", aspect: "4/3" },
 ];
 
 const SupportSystem = () => {
@@ -52,6 +53,8 @@ const SupportSystem = () => {
           gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))",
           gap: "32px",
           alignItems: "center",
+          maxWidth: SECTION_MAX_WIDTH,
+          marginInline: "auto",
         }}
       >
         <div data-reveal="">
@@ -59,7 +62,7 @@ const SupportSystem = () => {
             style={{
               fontFamily: "'Space Grotesk',sans-serif",
               fontWeight: 600,
-              fontSize: "clamp(19px,2.6vw,25px)",
+              fontSize: "clamp(22px,3vw,29px)",
               color: "#042C53",
               marginBottom: "8px",
             }}
@@ -68,7 +71,7 @@ const SupportSystem = () => {
           </div>
           <div
             style={{
-              fontSize: "13.5px",
+              fontSize: "15px",
               color: "#5F5E5A",
               lineHeight: 1.6,
               marginBottom: "20px",
@@ -87,7 +90,7 @@ const SupportSystem = () => {
                     color: feature.color,
                     flexShrink: 0,
                     marginTop: "1px",
-                    fontSize: "13px",
+                    fontSize: "14.5px",
                   }}
                 >
                   {feature.icon}
@@ -95,7 +98,7 @@ const SupportSystem = () => {
                 <div>
                   <div
                     style={{
-                      font: "600 13px 'IBM Plex Sans',sans-serif",
+                      font: "600 14.5px 'IBM Plex Sans',sans-serif",
                       color: "#2C2C2A",
                       marginBottom: "2px",
                     }}
@@ -104,7 +107,7 @@ const SupportSystem = () => {
                   </div>
                   <div
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13.5px",
                       color: "#5F5E5A",
                       lineHeight: 1.4,
                     }}
@@ -117,35 +120,35 @@ const SupportSystem = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 lg:gap-6">
-          <div className="flex flex-col gap-4 lg:gap-6 pt-0 lg:pt-10">
+        <div className="grid grid-cols-2 gap-3 lg:gap-4 max-w-[420px] w-full mx-auto">
+          <div className="flex flex-col gap-3 lg:gap-4 pt-0 lg:pt-8">
             {photos1.map((photo, i) => (
               <div
                 key={photo.src}
-                className="relative w-full aspect-4/5 rounded-[20px] overflow-hidden shadow-md"
+                className="relative w-full aspect-[4/3] rounded-[16px] overflow-hidden shadow-md"
               >
                 <Image
                   src={photo.src}
                   alt={photo.alt}
                   fill
                   className="object-cover"
-                  sizes="(max-width: 768px) 50vw, 25vw"
+                  sizes="(max-width: 768px) 45vw, 20vw"
                 />
               </div>
             ))}
           </div>
-          <div className="flex flex-col gap-4 lg:gap-6 pt-0 lg:pt-10">
+          <div className="flex flex-col gap-3 lg:gap-4 pt-0 lg:pt-8">
             {photos2.map((photo, i) => (
               <div
                 key={photo.src}
-                className="relative w-full aspect-4/5 rounded-[20px] overflow-hidden shadow-md"
+                className="relative w-full aspect-4/3 rounded-2xl overflow-hidden shadow-md"
               >
                 <Image
                   src={photo.src}
                   alt={photo.alt}
                   fill
                   className="object-cover"
-                  sizes="(max-width: 768px) 50vw, 25vw"
+                  sizes="(max-width: 768px) 45vw, 20vw"
                 />
               </div>
             ))}

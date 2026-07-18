@@ -52,9 +52,23 @@ export const getStudentAssignmentsPermodule = async ({
   courseModuleHeaderId,
 }: {
   courseModuleHeaderId: string;
-}) => {
+}): Promise<{
+  success: boolean;
+  data: IAssignment[];
+}> => {
   const response = await trainingClient.get(
     `/student/assignments/${courseModuleHeaderId}`,
+  );
+  return response.data;
+};
+
+export const getAssignmentById = async ({
+  assignmentId,
+}: {
+  assignmentId: string;
+}): Promise<{ data: IAssignment }> => {
+  const response = await trainingClient.get(
+    `/student/assignments/byId/${assignmentId}`,
   );
   return response.data;
 };
