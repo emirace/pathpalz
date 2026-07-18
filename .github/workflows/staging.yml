@@ -102,22 +102,24 @@ jobs:
                   /\/\/\s*export\s+async\s+function\s+generateStaticParams[\s\S]*?(?=\r?\n\s*export\s+default)/,
                   (match) => match.replace(/^\/\/\s?/gm, "")
                 );
-                fs.writeFileSync(pageFile, pageContent);
-                console.log("Uncommented generateStaticParams in " + pageFile);
               }
+              pageContent = pageContent.replace(
+                /export\s+async\s+function\s+generateStaticParams\s*\(\s*\)[\s\S]*?(?=\r?\n\s*export\s+default)/,
+                "export async function generateStaticParams() {\n              return [{ assignmentId: \"mock-1\" }];\n            }\n"
+              );
+              fs.writeFileSync(pageFile, pageContent);
+              console.log("Patched generateStaticParams in " + pageFile);
             }
 
             const slugPageFile = "src/app/training/[slug]/page.tsx";
             if (fs.existsSync(slugPageFile)) {
               let slugPageContent = fs.readFileSync(slugPageFile, "utf8");
-              if (slugPageContent.includes("return [];")) {
-                slugPageContent = slugPageContent.replace(
-                  /catch\s*\(\s*error\s*\)\s*\{([\s\S]*?)return\s*\[\s*\]\s*;/,
-                  "catch (error) {$1return [{ slug: \"mock-track\" }];"
-                );
-                fs.writeFileSync(slugPageFile, slugPageContent);
-                console.log("Patched generateStaticParams catch block in " + slugPageFile);
-              }
+              slugPageContent = slugPageContent.replace(
+                /export\s+async\s+function\s+generateStaticParams\s*\(\s*\)[\s\S]*?(?=\r?\n\s*export\s+default)/,
+                "export async function generateStaticParams() {\n              return [{ slug: \"mock-track\" }];\n            }\n"
+              );
+              fs.writeFileSync(slugPageFile, slugPageContent);
+              console.log("Patched generateStaticParams in " + slugPageFile);
             }
           '
 
