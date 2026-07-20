@@ -1,4 +1,4 @@
-name: Web CI/CD to cPanel (prod_pathpalz)
+name: CI/CD to cPanel (prod_pathpalz)
 
 on:
   push:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      CACHE_BUST: v2
+      CACHE_BUST: v3
 
     steps:
       # =========================
@@ -56,7 +56,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Create build version file
+      - name: Create build version file (CACHE BUSTER)
         run: |
           mkdir -p public
           echo "{
@@ -94,26 +94,36 @@ jobs:
               }
             }
 
-            // Patch assignments page: rewrite with build-safe generateStaticParams
             const pageFile = "src/app/dashboard/instructor/assignments/[assignmentId]/page.tsx";
             if (fs.existsSync(pageFile)) {
-              let content = fs.readFileSync(pageFile, "utf8");
-              const imports = content.split("\n").filter(l => l.startsWith("import ")).join("\n");
-              fs.writeFileSync(pageFile,
-                imports + "\n\nexport async function generateStaticParams() {\n  return [{ assignmentId: \"placeholder\" }];\n}\n\nexport default function AssignmentDetailsPage() {\n  return <AssignmentDetailsClient />;\n}\n"
+              let pageContent = fs.readFileSync(pageFile, "utf8");
+              if (pageContent.includes("// export async function generateStaticParams")) {
+                pageContent = pageContent.replace(
+                  /\/\/\s*export\s+async\s+function\s+generateStaticParams[\s\S]*?(?=\r?\n\s*export\s+default)/,
+                  (match) => match.replace(/^\/\/\s?/gm, "")
+                );
+              }
+
+              pageContent = pageContent.replace(
+                /export\s+async\s+function\s+generateStaticParams\s*\(\s*\)[\s\S]*?(?=\r?\n\s*export\s+default)/,
+                "export async function generateStaticParams() {\n              return [{ assignmentId: \"mock-1\" }];\n            }\n"
               );
-              console.log("Rewrote " + pageFile + " with build-safe generateStaticParams");
+
+              fs.writeFileSync(pageFile, pageContent);
+              console.log("Patched generateStaticParams in " + pageFile);
             }
 
-            // Patch training page: rewrite with build-safe generateStaticParams
             const slugPageFile = "src/app/training/[slug]/page.tsx";
             if (fs.existsSync(slugPageFile)) {
-              let content2 = fs.readFileSync(slugPageFile, "utf8");
-              const imports2 = content2.split("\n").filter(l => l.startsWith("import ")).join("\n");
-              fs.writeFileSync(slugPageFile,
-                imports2 + "\n\nexport async function generateStaticParams() {\n  return [{ slug: \"placeholder\" }];\n}\n\nexport default function TrackDetailPage() {\n  return <TrackDetailClient />;\n}\n"
+              let slugPageContent = fs.readFileSync(slugPageFile, "utf8");
+
+              slugPageContent = slugPageContent.replace(
+                /export\s+async\s+function\s+generateStaticParams\s*\(\s*\)[\s\S]*?(?=\r?\n\s*export\s+default)/,
+                "export async function generateStaticParams() {\n              return [{ slug: \"mock-track\" }];\n            }\n"
               );
-              console.log("Rewrote " + slugPageFile + " with build-safe generateStaticParams");
+
+              fs.writeFileSync(slugPageFile, slugPageContent);
+              console.log("Patched generateStaticParams in " + slugPageFile);
             }
           '
 
@@ -124,100 +134,96 @@ jobs:
         run: npm run build
 
       # =========================
-      # SSH SETUP (ASKPASS FIX)
+      # CACHE SAFETY
       # =========================
-      - name: Setup SSH (ASKPASS FIX)
+      - name: Inject cache-busting hint
+        run: |
+          echo "Build complete - cache controlled via server .htaccess + version.json"
+
+      # =========================
+      # DEPLOY (ASKPASS ENABLED)
+      # =========================
+      - name: Deploy to cPanel (ASKPASS + SCP)
         env:
           SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
           SSH_PASSPHRASE: ${{ secrets.CPANEL_SSH_PASSPHRASE }}
         run: |
           set -e
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
+
           PORT="${{ secrets.CPANEL_SSH_PORT }}"
-          if [ -z "$PORT" ]; then PORT=22; fi
-          ssh-keyscan -p "$PORT" -H "${{ secrets.CPANEL_SSH_HOST }}" >> ~/.ssh/known_hosts
+          PORT=${PORT:-22}
+
+          SERVER="${{ secrets.CPANEL_SSH_USER }}@${{ secrets.CPANEL_SSH_HOST }}"
+          APP_DIR="${{ secrets.CPANEL_TARGET_DIR }}"
+          STAGING_DIR="${APP_DIR}_staging"
+
           eval "$(ssh-agent -s)"
+
           echo '#!/bin/sh' > ~/.ssh_askpass
           echo 'echo "$SSH_PASSPHRASE"' >> ~/.ssh_askpass
           chmod +x ~/.ssh_askpass
+
           export SSH_ASKPASS=~/.ssh_askpass
           export DISPLAY=:0
           export SSH_ASKPASS_REQUIRE=force
+
           setsid ssh-add <(echo "$SSH_PRIVATE_KEY") </dev/null
-          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> $GITHUB_ENV
-          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> $GITHUB_ENV
 
-      # =========================
-      # BACKUP PRODUCTION
-      # =========================
-      - name: Backup production
-        run: |
-          ssh -p ${{ secrets.CPANEL_SSH_PORT }} \
-          ${{ secrets.CPANEL_SSH_USER }}@${{ secrets.CPANEL_SSH_HOST }} '
+          mkdir -p ~/.ssh/control
+          cat << 'EOF' > ~/.ssh/config
+          Host *
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
+            ControlMaster auto
+            ControlPath ~/.ssh/control/conn-%r@%h:%p
+            ControlPersist 10m
+            ConnectTimeout 15
+            ServerAliveInterval 30
+          EOF
+
+          ssh -p "$PORT" -M -N -f "$SERVER"
+
+          ssh -p "$PORT" "$SERVER" "
             set -e
-            APP_DIR="${{ secrets.CPANEL_TARGET_DIR }}"
-            BACKUP_DIR="$APP_DIR/backups"
-            TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
-            mkdir -p "$BACKUP_DIR"
-            if [ -d "$APP_DIR" ]; then
-              zip -r "$BACKUP_DIR/live_$TIMESTAMP.zip" "$APP_DIR" \
-                -x "$APP_DIR/backups/*" >/dev/null 2>&1 || true
+            mkdir -p $APP_DIR/backups
+
+            if [ -d $APP_DIR ]; then
+              zip -r $APP_DIR/backups/backup_$(date +%s).zip $APP_DIR \
+              -x \"$APP_DIR/backups/*\" >/dev/null 2>&1 || true
             fi
-            # Keep last 2 backups
-            ls -tp "$BACKUP_DIR"/*.zip 2>/dev/null | tail -n +3 | xargs -r rm --
-            echo "✅ Backup complete"
-          '
+          "
 
-      # =========================
-      # DEPLOY (SCP + STAGING)
-      # =========================
-      - name: Deploy to cPanel (SCP safe deploy)
-        run: |
-          set -e
-          SERVER="${{ secrets.CPANEL_SSH_USER }}@${{ secrets.CPANEL_SSH_HOST }}"
-          PORT="${{ secrets.CPANEL_SSH_PORT }}"
-          APP_DIR="${{ secrets.CPANEL_TARGET_DIR }}"
-          STAGING_DIR="${APP_DIR}_staging"
-          # Create staging directory
-          ssh -p $PORT $SERVER "mkdir -p $STAGING_DIR"
-          # Upload build to staging
-          scp -P $PORT -r out/. "$SERVER:$STAGING_DIR/"
-          # Swap staging → live
-          ssh -p $PORT $SERVER '
+          ssh -p "$PORT" "$SERVER" "
+            rm -rf $STAGING_DIR
+            mkdir -p $STAGING_DIR
+          "
+
+          scp -P "$PORT" -r out/* "$SERVER:$STAGING_DIR/"
+
+          ssh -p "$PORT" "$SERVER" "
             set -e
-            APP_DIR="${{ secrets.CPANEL_TARGET_DIR }}"
-            STAGING_DIR="${APP_DIR}_staging"
-            BACKUP_DIR="$APP_DIR/backups"
-            mkdir -p "$BACKUP_DIR"
-            # Clean live but protect backups
-            find "$APP_DIR" -mindepth 1 \
-              ! -name "backups" \
+
+            find $APP_DIR -mindepth 1 \
+              ! -name backups \
+              ! -name .htaccess \
               -exec rm -rf {} +
-            # Move staging to live
-            cp -r "$STAGING_DIR/." "$APP_DIR/"
-            # Remove staging
-            rm -rf "$STAGING_DIR"
-            echo "✅ Deployment complete"
-          '
 
-      # =========================
-      # VERIFY DEPLOYMENT
-      # =========================
-      - name: Verify deployment
-        run: |
-          ssh -p ${{ secrets.CPANEL_SSH_PORT }} \
-          ${{ secrets.CPANEL_SSH_USER }}@${{ secrets.CPANEL_SSH_HOST }} '
+            cp -r $STAGING_DIR/. $APP_DIR/
+            rm -rf $STAGING_DIR
+
+            echo 'Deployment complete'
+          "
+
+          ssh -p "$PORT" "$SERVER" "
             set -e
-            APP_DIR="${{ secrets.CPANEL_TARGET_DIR }}"
-            echo "=============================="
-            echo " DEPLOYMENT VERIFICATION "
-            echo "=============================="
-            ls -la "$APP_DIR/index.html" || echo "Missing index.html"
-            ls -la "$APP_DIR/.htaccess" || echo "Missing .htaccess"
-            echo ""
-            cat "$APP_DIR/version.json" || echo "Missing version.json"
-            echo ""
-            echo "=============================="
-            echo "DONE"
-          '
+
+            echo '--- VERIFY ---'
+            ls -la $APP_DIR/index.html || true
+            ls -la $APP_DIR/.htaccess || true
+            cat $APP_DIR/version.json || true
+          "
+
+          ssh -p "$PORT" -O exit "$SERVER"
