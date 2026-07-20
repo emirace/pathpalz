@@ -94,35 +94,26 @@ jobs:
               }
             }
 
-            // Patch assignments page: replace entire generateStaticParams with hardcoded return
+            // Patch assignments page: rewrite with build-safe generateStaticParams
             const pageFile = "src/app/dashboard/instructor/assignments/[assignmentId]/page.tsx";
             if (fs.existsSync(pageFile)) {
-              let pageContent = fs.readFileSync(pageFile, "utf8");
-              // Remove commented-out generateStaticParams block
-              pageContent = pageContent.replace(
-                /\/\/\s*export\s+async\s+function\s+generateStaticParams[\s\S]*?\/\/\s*\}\s*\n*/,
-                ""
+              let content = fs.readFileSync(pageFile, "utf8");
+              const imports = content.split("\n").filter(l => l.startsWith("import ")).join("\n");
+              fs.writeFileSync(pageFile,
+                imports + "\n\nexport async function generateStaticParams() {\n  return [{ assignmentId: \"placeholder\" }];\n}\n\nexport default function AssignmentDetailsPage() {\n  return <AssignmentDetailsClient />;\n}\n"
               );
-              // Insert a simple generateStaticParams before the default export
-              pageContent = pageContent.replace(
-                /(export\s+default\s+function)/,
-                "export async function generateStaticParams() {\n  return [{ assignmentId: \"placeholder\" }];\n}\n\n$1"
-              );
-              fs.writeFileSync(pageFile, pageContent);
-              console.log("Injected build-safe generateStaticParams in " + pageFile);
+              console.log("Rewrote " + pageFile + " with build-safe generateStaticParams");
             }
 
-            // Patch training page: replace entire generateStaticParams with hardcoded return
+            // Patch training page: rewrite with build-safe generateStaticParams
             const slugPageFile = "src/app/training/[slug]/page.tsx";
             if (fs.existsSync(slugPageFile)) {
-              let slugPageContent = fs.readFileSync(slugPageFile, "utf8");
-              // Replace the entire generateStaticParams function (avoids API calls at build time)
-              slugPageContent = slugPageContent.replace(
-                /export\s+async\s+function\s+generateStaticParams\s*\(\s*\)[\s\S]*?\n\}/,
-                "export async function generateStaticParams() {\n  return [{ slug: \"placeholder\" }];\n}"
+              let content2 = fs.readFileSync(slugPageFile, "utf8");
+              const imports2 = content2.split("\n").filter(l => l.startsWith("import ")).join("\n");
+              fs.writeFileSync(slugPageFile,
+                imports2 + "\n\nexport async function generateStaticParams() {\n  return [{ slug: \"placeholder\" }];\n}\n\nexport default function TrackDetailPage() {\n  return <TrackDetailClient />;\n}\n"
               );
-              fs.writeFileSync(slugPageFile, slugPageContent);
-              console.log("Injected build-safe generateStaticParams in " + slugPageFile);
+              console.log("Rewrote " + slugPageFile + " with build-safe generateStaticParams");
             }
           '
 
