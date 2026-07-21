@@ -3,6 +3,7 @@
 import React from "react";
 import { useGetPayments } from "@/query/admin/payment";
 import { Loader2 } from "lucide-react";
+import ManualPaymentVerification from "@/components/admin/ManualPaymentVerification";
 
 export default function AdminPaymentsPage() {
   const { data: payments, isLoading } = useGetPayments();
@@ -14,6 +15,10 @@ export default function AdminPaymentsPage() {
         <p className="text-sm text-gray-500">
           View recent payments and orders.
         </p>
+      </div>
+
+      <div className="mb-6">
+        <ManualPaymentVerification />
       </div>
 
       <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">

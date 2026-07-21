@@ -33,3 +33,10 @@ export interface ICheckoutResponse {
 export interface IVerifyPaymentRequest {
   reference: string;
 }
+
+export interface IManualVerifyPaymentRequest {
+  email: string;
+  type: "training_track" | "type" | "sub_type";
+  course_id: number;
+  price_type: "price_ngn" | "price_gbp";
+}
