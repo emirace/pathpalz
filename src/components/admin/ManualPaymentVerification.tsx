@@ -40,19 +40,37 @@ export default function ManualPaymentVerification() {
   const { data: typesRes, isLoading: typesLoading } = useGetAllTypes();
   const { data: subTypesRes, isLoading: subTypesLoading } = useGetAllSubTypes();
 
+  // Track title lookup, so types/sub-types can show which track they belong to.
+  // Keys are coerced to strings to guard against number/string id mismatches.
+  const trackTitleById = React.useMemo(() => {
+    const map = new Map<string, string>();
+    (tracks ?? []).forEach((t) => map.set(String(t.id), t.title));
+    return map;
+  }, [tracks]);
+
   // Options for the course dropdown, derived from the selected course type.
   const courseOptions = React.useMemo(() => {
     if (form.type === "training_track") {
       return (tracks ?? []).map((t) => ({ id: t.id, label: t.title }));
     }
     if (form.type === "type") {
-      return (typesRes?.data ?? []).map((t) => ({ id: t.id, label: t.title }));
+      return (typesRes?.data ?? []).map((t) => {
+        const track = trackTitleById.get(String(t.training_track_id));
+        return {
+          id: t.id,
+          label: track ? `${t.title} (${track})` : t.title,
+        };
+      });
     }
-    return (subTypesRes?.data ?? []).map((s) => ({
-      id: s.id,
-      label: s.type?.title ? `${s.type.title} › ${s.title}` : s.title,
-    }));
-  }, [form.type, tracks, typesRes, subTypesRes]);
+    return (subTypesRes?.data ?? []).map((s) => {
+      const track = trackTitleById.get(String(s.training_track_id));
+      const base = s.type?.title ? `${s.type.title} › ${s.title}` : s.title;
+      return {
+        id: s.id,
+        label: track ? `${base} (${track})` : base,
+      };
+    });
+  }, [form.type, tracks, typesRes, subTypesRes, trackTitleById]);
 
   const coursesLoading =
     form.type === "training_track"

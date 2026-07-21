@@ -25,6 +25,8 @@ interface PaymentGatewayModalProps {
   onClose: () => void;
   onSelect: (gateway: "stripe" | "paystack") => void;
   isSubmitting?: boolean;
+  amount?: number | null;
+  currencySymbol?: string;
 }
 
 type Step = "method" | "online" | "offline";
@@ -37,6 +39,8 @@ const PaymentGatewayModal = ({
   onClose,
   onSelect,
   isSubmitting = false,
+  amount,
+  currencySymbol = "",
 }: PaymentGatewayModalProps) => {
   const country = useSetting((state) => state.country);
   const [step, setStep] = React.useState<Step>("method");
@@ -121,26 +125,6 @@ const PaymentGatewayModal = ({
           {step === "method" && (
             <>
               <button
-                onClick={() => setStep("online")}
-                className="w-full group relative flex items-center p-6 bg-white border-2 border-gray-100 rounded-2xl hover:border-teal hover:bg-teal/2 transition-all duration-200 text-left"
-              >
-                <div className="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center mr-5 group-hover:bg-violet-100 transition-colors">
-                  <CreditCard className="w-6 h-6 text-violet-600" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-[#00284F] text-lg">
-                    Pay Online
-                  </h4>
-                  <p className="text-xs text-gray-500 font-medium">
-                    Card, Bank & Mobile Money
-                  </p>
-                </div>
-                <div className="absolute right-6 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ShieldCheck className="w-5 h-5 text-teal" />
-                </div>
-              </button>
-
-              <button
                 onClick={() => setStep("offline")}
                 className="w-full group relative flex items-center p-6 bg-white border-2 border-gray-100 rounded-2xl hover:border-teal hover:bg-teal/2 transition-all duration-200 text-left"
               >
@@ -207,7 +191,28 @@ const PaymentGatewayModal = ({
           {/* STEP: Offline bank transfer */}
           {step === "offline" && (
             <>
+              <div className="flex items-center gap-3 rounded-2xl bg-amber-50 border-2 border-amber-300 p-4">
+                <div className="w-9 h-9 shrink-0 rounded-xl bg-amber-100 flex items-center justify-center">
+                  <Banknote className="w-5 h-5 text-amber-600" />
+                </div>
+                <p className="text-sm font-bold text-amber-800">
+                  Pay in 3 instalments{" "}
+                  <span className="font-extrabold">(50% Deposit)</span>
+                </p>
+              </div>
+
               <div className="rounded-2xl border-2 border-gray-100 divide-y divide-gray-100 overflow-hidden">
+                {amount != null && (
+                  <div className="flex items-center justify-between px-5 py-3.5 bg-teal/5">
+                    <span className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                      Amount
+                    </span>
+                    <span className="text-base font-bold text-teal text-right">
+                      {currencySymbol}
+                      {amount.toLocaleString()}
+                    </span>
+                  </div>
+                )}
                 {account.bankName && (
                   <div className="flex items-center justify-between px-5 py-3.5">
                     <span className="text-xs font-bold uppercase tracking-wide text-gray-400">
@@ -276,7 +281,7 @@ const PaymentGatewayModal = ({
               ) : (
                 <div className="space-y-3">
                   <p className="text-xs font-bold uppercase tracking-wide text-gray-400 text-center">
-                    Verify your transfer
+                    Submit receipt via Email or Whatsapp
                   </p>
                   <a
                     href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(

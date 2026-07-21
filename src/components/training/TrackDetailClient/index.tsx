@@ -987,6 +987,8 @@ export default function TrackDetailClient() {
         onClose={() => setIsPaymentModalOpen(false)}
         onSelect={handleGatewaySelect}
         isSubmitting={checkoutMutation.isPending}
+        amount={discountedAmount}
+        currencySymbol={getCurrencySymbol(country?.currency)}
       />
 
       <WaitlistModal
