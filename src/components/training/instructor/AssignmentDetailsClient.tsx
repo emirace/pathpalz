@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   ChevronRight,
   Calendar,
@@ -24,10 +24,11 @@ import { ISubmission } from "@/types/training/assignments";
 import { notify } from "@/utils/notify";
 
 export default function AssignmentDetailsClient() {
-  const { assignmentId } = useParams();
+  const searchParams = useSearchParams();
+  const assignmentId = searchParams?.get("assignmentId") ?? "";
   const { data: assignmentsData, isLoading } = useGetInstructorAssignment();
   const { data: submissionsData, isLoading: isLoadingSubmissions } =
-    useGetAssignmentSubmissions({ assignmentId: assignmentId as string });
+    useGetAssignmentSubmissions({ assignmentId });
   const { mutate: gradeSubmission, isPending: isGrading } =
     useGradeSubmission();
 
@@ -50,7 +51,7 @@ export default function AssignmentDetailsClient() {
   // If not found in API, use mock data fallback to prevent empty state while building
   if (!assignment) {
     assignment = {
-      id: parseFloat(assignmentId as string),
+      id: parseFloat(assignmentId),
       title: "Midterm Algorithms Paper",
       deadline: "2023-10-12T23:59:00Z",
       // statusText: "4 DAYS LEFT",

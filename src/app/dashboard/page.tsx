@@ -2,11 +2,15 @@
 
 import React from "react";
 import { useGetMyEnrollments } from "@/query/training/enrollments";
+import { useGetUser } from "@/query/auth";
 import { BookOpen, GraduationCap, TrendingUp, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import InstructorTutorials from "./components/InstructorTutorials";
 
 export default function DashboardOverviewPage() {
   const { data: enrollments } = useGetMyEnrollments();
+  const { data: user } = useGetUser();
+  const isInstructor = !!user?.usertype?.includes("instructor");
 
   const stats = [
     {
@@ -59,6 +63,9 @@ export default function DashboardOverviewPage() {
           </div>
         ))}
       </div>
+
+      {/* Instructor Tutorials */}
+      {isInstructor && <InstructorTutorials />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Recent Enrollments */}

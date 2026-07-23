@@ -93,25 +93,6 @@ jobs:
                 console.log("Injected output: export");
               }
             }
-
-            const pageFile = "src/app/dashboard/instructor/assignments/[assignmentId]/page.tsx";
-            if (fs.existsSync(pageFile)) {
-              let pageContent = fs.readFileSync(pageFile, "utf8");
-              if (pageContent.includes("// export async function generateStaticParams")) {
-                pageContent = pageContent.replace(
-                  /\/\/\s*export\s+async\s+function\s+generateStaticParams[\s\S]*?(?=\r?\n\s*export\s+default)/,
-                  (match) => match.replace(/^\/\/\s?/gm, "")
-                );
-              }
-
-              pageContent = pageContent.replace(
-                /export\s+async\s+function\s+generateStaticParams\s*\(\s*\)[\s\S]*?(?=\r?\n\s*export\s+default)/,
-                "export async function generateStaticParams() {\n              return [{ assignmentId: \"mock-1\" }];\n            }\n"
-              );
-
-              fs.writeFileSync(pageFile, pageContent);
-              console.log("Patched generateStaticParams in " + pageFile);
-            }
           '
 
       # =========================

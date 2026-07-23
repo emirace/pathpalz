@@ -417,7 +417,7 @@ export default function InstructorAssignmentsPage() {
                     <td className="px-6 py-4 text-right pr-6">
                       <div className="flex items-center justify-end gap-1">
                         <Link
-                          href={`/dashboard/instructor/assignments/${item.id}`}
+                          href={`/dashboard/instructor/assignments/details?assignmentId=${item.id}`}
                           className="p-2 text-gray-400 hover:text-[#00284F] hover:bg-gray-100 rounded-lg transition-all"
                           title="View Details"
                         >
