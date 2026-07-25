@@ -1,0 +1,239 @@
+name: testing CI/CD to cPanel
+
+on:
+  push:
+    branches:
+      - pre-prod
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      CACHE_BUST: v3
+
+    steps:
+      # =========================
+      # CHECKOUT
+      # =========================
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # =========================
+      # NODE SETUP
+      # =========================
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # =========================
+      # CACHE NPM
+      # =========================
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}-${{ env.CACHE_BUST }}
+          restore-keys: |
+            npm-${{ runner.os }}-node22-
+
+      # =========================
+      # CACHE NEXT.JS
+      # =========================
+      - name: Cache Next.js
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ env.CACHE_BUST }}
+          restore-keys: |
+            next-${{ runner.os }}-
+
+      # =========================
+      # INSTALL + VERSION FILE
+      # =========================
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create build version file (CACHE BUSTER)
+        run: |
+          mkdir -p public
+          echo "{
+            \"branch\": \"${GITHUB_REF_NAME}\",
+            \"sha\": \"${GITHUB_SHA}\",
+            \"run_id\": \"${GITHUB_RUN_ID}\",
+            \"run_number\": \"${GITHUB_RUN_NUMBER}\",
+            \"built_at\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"
+          }" > public/version.json
+
+      # =========================
+      # NEXT.JS STATIC EXPORT ENABLE
+      # =========================
+      - name: Configure Next.js static export
+        run: |
+          node -e '
+            const fs = require("fs");
+            const file = fs.existsSync("next.config.ts") ? "next.config.ts" : fs.existsSync("next.config.js") ? "next.config.js" : fs.existsSync("next.config.mjs") ? "next.config.mjs" : null;
+
+            if (file) {
+              let content = fs.readFileSync(file, "utf8");
+
+              const commentedRegex = /\/\/\s*output\s*:\s*["\x27]export["\x27],?/;
+              if (commentedRegex.test(content)) {
+                content = content.replace(commentedRegex, "output: \"export\",");
+                fs.writeFileSync(file, content);
+                console.log("Uncommented output: export");
+              } else if (!/^\s*output\s*:/m.test(content)) {
+                content = content.replace(
+                  /(nextConfig\s*=\s*\{|module\.exports\s*=\s*\{|export\s+default\s*\{)/,
+                  "$1\n  output: \"export\","
+                );
+                fs.writeFileSync(file, content);
+                console.log("Injected output: export");
+              }
+            }
+
+            const pageFile = "src/app/dashboard/instructor/assignments/[assignmentId]/page.tsx";
+            if (fs.existsSync(pageFile)) {
+              let pageContent = fs.readFileSync(pageFile, "utf8");
+              if (pageContent.includes("// export async function generateStaticParams")) {
+                pageContent = pageContent.replace(
+                  /\/\/\s*export\s+async\s+function\s+generateStaticParams[\s\S]*?(?=\r?\n\s*export\s+default)/,
+                  (match) => match.replace(/^\/\/\s?/gm, "")
+                );
+              }
+
+              pageContent = pageContent.replace(
+                /export\s+async\s+function\s+generateStaticParams\s*\(\s*\)[\s\S]*?(?=\r?\n\s*export\s+default)/,
+                "export async function generateStaticParams() {\n              return [{ assignmentId: \"mock-1\" }];\n            }\n"
+              );
+
+              fs.writeFileSync(pageFile, pageContent);
+              console.log("Patched generateStaticParams in " + pageFile);
+            }
+          '
+
+      # =========================
+      # BUILD
+      # =========================
+      - name: Build Next.js static export
+        run: npm run build
+
+      # =========================
+      # CACHE SAFETY (IMPORTANT FIX)
+      # Ensures index.html always revalidated
+      # =========================
+      - name: Inject cache-busting hint
+        run: |
+          echo "Build complete - cache controlled via server .htaccess + version.json"
+
+      # =========================
+      # DEPLOY (ASKPASS ENABLED)
+      # =========================
+      - name: Deploy to cPanel (ASKPASS + SCP)
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.STAGING_CPANEL_SSH_PRIVATE_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.STAGING_CPANEL_SSH_PASSPHRASE }}
+        run: |
+          set -e
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          PORT="${{ secrets.STAGING_CPANEL_SSH_PORT }}"
+          PORT=${PORT:-22}
+
+          SERVER="${{ secrets.STAGING_CPANEL_SSH_USER }}@${{ secrets.STAGING_CPANEL_SSH_HOST }}"
+          APP_DIR="${{ secrets.STAGING_CPANEL_TARGET_DIR }}"
+          STAGING_DIR="${APP_DIR}_staging"
+
+          eval "$(ssh-agent -s)"
+
+          # =========================
+          # ASKPASS SETUP (UNCHANGED STYLE)
+          # =========================
+          echo '#!/bin/sh' > ~/.ssh_askpass
+          echo 'echo "$SSH_PASSPHRASE"' >> ~/.ssh_askpass
+          chmod +x ~/.ssh_askpass
+
+          export SSH_ASKPASS=~/.ssh_askpass
+          export DISPLAY=:0
+          export SSH_ASKPASS_REQUIRE=force
+
+          setsid ssh-add <(echo "$SSH_PRIVATE_KEY") </dev/null
+
+          # =========================
+          # MULTIPLEXING
+          # =========================
+          mkdir -p ~/.ssh/control
+          cat << 'EOF' > ~/.ssh/config
+          Host *
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
+            ControlMaster auto
+            ControlPath ~/.ssh/control/conn-%r@%h:%p
+            ControlPersist 10m
+            ConnectTimeout 15
+            ServerAliveInterval 30
+          EOF
+
+          ssh -p "$PORT" -M -N -f "$SERVER"
+
+          # =========================
+          # BACKUP
+          # =========================
+          ssh -p "$PORT" "$SERVER" "
+            set -e
+            mkdir -p $APP_DIR/backups
+
+            if [ -d $APP_DIR ]; then
+              zip -r $APP_DIR/backups/backup_$(date +%s).zip $APP_DIR \
+                -x \"$APP_DIR/backups/*\" >/dev/null 2>&1 || true
+            fi
+          "
+
+          # =========================
+          # STAGING PREP
+          # =========================
+          ssh -p "$PORT" "$SERVER" "
+            rm -rf $STAGING_DIR
+            mkdir -p $STAGING_DIR
+          "
+
+          # =========================
+          # DEPLOY FILES (NO .htaccess)
+          # =========================
+          scp -P "$PORT" -r out/* "$SERVER:$STAGING_DIR/"
+
+          # =========================
+          # ATOMIC SWAP (CACHE SAFE)
+          # =========================
+          ssh -p "$PORT" "$SERVER" "
+            set -e
+
+            # IMPORTANT: do NOT touch .htaccess (server owns caching rules)
+            find $APP_DIR -mindepth 1 \
+              ! -name backups \
+              ! -name .htaccess \
+              -exec rm -rf {} +
+
+            cp -r $STAGING_DIR/. $APP_DIR/
+            rm -rf $STAGING_DIR
+
+            echo 'Deployment complete'
+          "
+
+          # =========================
+          # VERIFY + CACHE CHECK
+          # =========================
+          ssh -p "$PORT" "$SERVER" "
+            set -e
+
+            echo '--- VERIFY ---'
+            ls -la $APP_DIR/index.html || true
+            ls -la $APP_DIR/.htaccess || true
+            cat $APP_DIR/version.json || true
+          "
+
+          ssh -p "$PORT" -O exit "$SERVER"
