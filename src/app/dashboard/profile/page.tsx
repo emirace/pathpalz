@@ -30,7 +30,7 @@ export default function ProfilePage() {
     phone_number: "",
     bio: "",
     social_media_link: "",
-    is_public: false,
+    is_published: false,
   });
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export default function ProfilePage() {
           phone_number: user.phone_number || "",
           bio: user.bio || "",
           social_media_link: user.social_media_link || "",
-          is_public: Boolean(user.is_public),
+          is_published: Boolean(user.is_published),
         });
       }
     };
@@ -79,7 +79,7 @@ export default function ProfilePage() {
     data.append("phone_number", formData.phone_number);
     data.append("bio", formData.bio);
     data.append("social_media_link", formData.social_media_link);
-    data.append("is_public", String(formData.is_public));
+    data.append("is_published", String(formData.is_published));
     if (selectedImage) {
       data.append("profile_image", selectedImage);
     }
@@ -259,19 +259,19 @@ export default function ProfilePage() {
               <div className="flex items-start gap-4 rounded-xl border border-transparent p-4 transition-all hover:border-gray-100 hover:bg-gray-50 hover:shadow-sm">
                 <div
                   className={`rounded-full p-3 shadow-inner ${
-                    user.is_public
+                    user.is_published
                       ? "bg-teal/10 text-teal"
                       : "bg-gray-100 text-gray-500"
                   }`}
                 >
-                  {user.is_public ? <Globe size={20} /> : <Lock size={20} />}
+                  {user.is_published ? <Globe size={20} /> : <Lock size={20} />}
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">
                     Profile Visibility
                   </p>
                   <p className="mt-1 font-medium text-gray-900">
-                    {user.is_public ? "Public" : "Private"}
+                    {user.is_published ? "Public" : "Private"}
                   </p>
                 </div>
               </div>
@@ -483,20 +483,22 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={formData.is_public}
+                    aria-checked={formData.is_published}
                     onClick={() =>
                       setFormData((prev) => ({
                         ...prev,
-                        is_public: !prev.is_public,
+                        is_published: !prev.is_published,
                       }))
                     }
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-navy/20 ${
-                      formData.is_public ? "bg-navy" : "bg-gray-300"
+                      formData.is_published ? "bg-navy" : "bg-gray-300"
                     }`}
                   >
                     <span
                       className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                        formData.is_public ? "translate-x-6" : "translate-x-1"
+                        formData.is_published
+                          ? "translate-x-6"
+                          : "translate-x-1"
                       }`}
                     />
                   </button>

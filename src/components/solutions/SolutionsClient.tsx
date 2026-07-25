@@ -55,7 +55,8 @@ const DETAILS = [
     imageSide: "left" as const,
     eyebrow: "Tech solutions",
     eyebrowColor: "#185FA5",
-    heading: "Software built for your business — not adapted from someone else's.",
+    heading:
+      "Software built for your business — not adapted from someone else's.",
     body: "We architect and build scalable, secure, user-centric products from the ground up. Our engineering standards are set by the same practitioners who teach our cohorts.",
     checklist: [
       "Discovery call within 48 hours",
@@ -224,7 +225,10 @@ export default function SolutionsClient() {
   }, []);
 
   return (
-    <div ref={rootRef} style={{ width: "100%", fontFamily: "'IBM Plex Sans', sans-serif" }}>
+    <div
+      ref={rootRef}
+      style={{ width: "100%", fontFamily: "'IBM Plex Sans', sans-serif" }}
+    >
       <SiteTopBar mode="listing" onReserveSeat={() => openModal("apply")} />
 
       {/* Hero */}
@@ -255,7 +259,8 @@ export default function SolutionsClient() {
             width: "340px",
             height: "340px",
             borderRadius: "50%",
-            background: "radial-gradient(circle,rgba(79,183,154,.5),transparent 68%)",
+            background:
+              "radial-gradient(circle,rgba(79,183,154,.5),transparent 68%)",
             filter: "blur(38px)",
             top: "-14%",
             left: "6%",
@@ -269,7 +274,8 @@ export default function SolutionsClient() {
             width: "300px",
             height: "300px",
             borderRadius: "50%",
-            background: "radial-gradient(circle,rgba(24,95,165,.55),transparent 68%)",
+            background:
+              "radial-gradient(circle,rgba(24,95,165,.55),transparent 68%)",
             filter: "blur(34px)",
             top: "6%",
             right: "8%",
@@ -280,7 +286,8 @@ export default function SolutionsClient() {
         <div
           style={{
             position: "relative",
-            padding: "clamp(32px,5vw,60px) clamp(20px,4vw,52px) clamp(36px,5.5vw,64px)",
+            padding:
+              "clamp(32px,5vw,60px) clamp(20px,4vw,52px) clamp(36px,5.5vw,64px)",
             maxWidth: "680px",
             margin: "0 auto",
             textAlign: "center",
@@ -397,23 +404,58 @@ export default function SolutionsClient() {
         style={{
           padding: "clamp(32px,4vw,52px) clamp(20px,4vw,52px)",
           background: "#F5F3EC",
-          backgroundImage: "radial-gradient(rgba(24,95,165,.05) 1px,transparent 1px)",
+          backgroundImage:
+            "radial-gradient(rgba(24,95,165,.05) 1px,transparent 1px)",
           backgroundSize: "22px 22px",
         }}
       >
-        <div data-reveal="" style={{ textAlign: "center", maxWidth: "560px", margin: "0 auto 26px" }}>
-          <div style={{ font: "500 11px 'IBM Plex Mono',monospace", letterSpacing: ".1em", color: "#8A8981", textTransform: "uppercase", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            textAlign: "center",
+            maxWidth: "560px",
+            margin: "0 auto 26px",
+          }}
+        >
+          <div
+            style={{
+              font: "500 11px 'IBM Plex Mono',monospace",
+              letterSpacing: ".1em",
+              color: "#8A8981",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
             Three pillars
           </div>
-          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(19px,2.6vw,26px)", color: "#2C2C2A", letterSpacing: "-.01em", marginBottom: "8px" }}>
+          <div
+            style={{
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 600,
+              fontSize: "clamp(19px,2.6vw,26px)",
+              color: "#2C2C2A",
+              letterSpacing: "-.01em",
+              marginBottom: "8px",
+            }}
+          >
             Choose where you need us
           </div>
-          <div style={{ fontSize: "13.5px", color: "#5F5E5A", lineHeight: 1.6 }}>
+          <div
+            style={{ fontSize: "13.5px", color: "#5F5E5A", lineHeight: 1.6 }}
+          >
             Each pillar links out to a full solution page with detail, pricing,
             and how to get started.
           </div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "16px", maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))",
+            gap: "16px",
+            maxWidth: SECTION_MAX_WIDTH,
+            marginInline: "auto",
+          }}
+        >
           {PILLARS.map((p, i) => (
             <Link
               key={p.id}
@@ -427,7 +469,8 @@ export default function SolutionsClient() {
                 border: "1px solid #E7E4DB",
                 borderRadius: "16px",
                 overflow: "hidden",
-                transition: "transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s",
+                transition:
+                  "transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s",
                 color: "inherit",
               }}
             >
@@ -448,13 +491,36 @@ export default function SolutionsClient() {
                 >
                   {p.icon}
                 </span>
-                <div style={{ font: "600 10px 'IBM Plex Mono',monospace", letterSpacing: ".08em", textTransform: "uppercase", color: p.accentFg, marginBottom: "6px" }}>
+                <div
+                  style={{
+                    font: "600 10px 'IBM Plex Mono',monospace",
+                    letterSpacing: ".08em",
+                    textTransform: "uppercase",
+                    color: p.accentFg,
+                    marginBottom: "6px",
+                  }}
+                >
                   {p.eyebrow}
                 </div>
-                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "16px", color: "#042C53", marginBottom: "8px" }}>
+                <div
+                  style={{
+                    fontFamily: "'Space Grotesk',sans-serif",
+                    fontWeight: 600,
+                    fontSize: "16px",
+                    color: "#042C53",
+                    marginBottom: "8px",
+                  }}
+                >
                   {p.title}
                 </div>
-                <div style={{ fontSize: "12.5px", color: "#5F5E5A", lineHeight: 1.65, marginBottom: "12px" }}>
+                <div
+                  style={{
+                    fontSize: "12.5px",
+                    color: "#5F5E5A",
+                    lineHeight: 1.65,
+                    marginBottom: "12px",
+                  }}
+                >
                   {p.desc}
                 </div>
                 <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
@@ -474,8 +540,22 @@ export default function SolutionsClient() {
                   ))}
                 </div>
               </div>
-              <div style={{ padding: "12px 22px", borderTop: "1px solid #E7E4DB", background: "#FBFAF6" }}>
-                <span style={{ font: "600 12px 'IBM Plex Sans',sans-serif", color: p.accentFg, display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <div
+                style={{
+                  padding: "12px 22px",
+                  borderTop: "1px solid #E7E4DB",
+                  background: "#FBFAF6",
+                }}
+              >
+                <span
+                  style={{
+                    font: "600 12px 'IBM Plex Sans',sans-serif",
+                    color: p.accentFg,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                  }}
+                >
                   {p.cta} →
                 </span>
               </div>
@@ -501,7 +581,16 @@ export default function SolutionsClient() {
           }}
         >
           <div style={{ flex: "1 1 260px", minWidth: "240px" }}>
-            <div style={{ position: "relative", width: "100%", aspectRatio: "4 / 3", borderRadius: "18px", overflow: "hidden", background: "#E7E4DB" }}>
+            <div
+              style={{
+                position: "relative",
+                width: "100%",
+                aspectRatio: "4 / 3",
+                borderRadius: "18px",
+                overflow: "hidden",
+                background: "#E7E4DB",
+              }}
+            >
               <Image
                 src={d.image.src}
                 alt={d.image.alt}
@@ -510,28 +599,60 @@ export default function SolutionsClient() {
                 style={{ objectFit: "cover" }}
               />
             </div>
-            <a
+            {/* <a
               href={d.image.creditHref}
               target="_blank"
               rel="noreferrer"
               style={{ display: "block", fontSize: "11px", color: "#8A8981", marginTop: "6px" }}
             >
               {d.image.credit}
-            </a>
+            </a> */}
           </div>
           <div style={{ flex: "2 1 340px" }}>
-            <div style={{ font: "600 10px 'IBM Plex Mono',monospace", letterSpacing: ".08em", textTransform: "uppercase", color: d.eyebrowColor, marginBottom: "8px" }}>
+            <div
+              style={{
+                font: "600 10px 'IBM Plex Mono',monospace",
+                letterSpacing: ".08em",
+                textTransform: "uppercase",
+                color: d.eyebrowColor,
+                marginBottom: "8px",
+              }}
+            >
               {d.eyebrow}
             </div>
-            <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(18px,2.2vw,23px)", color: "#042C53", marginBottom: "10px" }}>
+            <div
+              style={{
+                fontFamily: "'Space Grotesk',sans-serif",
+                fontWeight: 600,
+                fontSize: "clamp(18px,2.2vw,23px)",
+                color: "#042C53",
+                marginBottom: "10px",
+              }}
+            >
               {d.heading}
             </div>
-            <div style={{ fontSize: "13.5px", color: "#5F5E5A", lineHeight: 1.7, marginBottom: "14px" }}>
+            <div
+              style={{
+                fontSize: "13.5px",
+                color: "#5F5E5A",
+                lineHeight: 1.7,
+                marginBottom: "14px",
+              }}
+            >
               {d.body}
             </div>
             <ul style={{ listStyle: "none", marginBottom: "16px", padding: 0 }}>
               {d.checklist.map((item) => (
-                <li key={item} style={{ fontSize: "12.5px", color: "#2C2C2A", padding: "5px 0", display: "flex", gap: "8px" }}>
+                <li
+                  key={item}
+                  style={{
+                    fontSize: "12.5px",
+                    color: "#2C2C2A",
+                    padding: "5px 0",
+                    display: "flex",
+                    gap: "8px",
+                  }}
+                >
                   <span style={{ color: "#4FB79A" }}>✓</span>
                   {item}
                 </li>
@@ -568,26 +689,68 @@ export default function SolutionsClient() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: "radial-gradient(rgba(133,183,235,.3) 1px,transparent 1px)",
+            backgroundImage:
+              "radial-gradient(rgba(133,183,235,.3) 1px,transparent 1px)",
             backgroundSize: "26px 26px",
             opacity: 0.08,
             animation: "gridPulse 6s ease-in-out infinite",
             pointerEvents: "none",
           }}
         />
-        <div data-reveal="" style={{ position: "relative", textAlign: "center", maxWidth: "560px", margin: "0 auto 22px" }}>
-          <div style={{ font: "500 11px 'IBM Plex Mono',monospace", letterSpacing: ".1em", color: "#85B7EB", textTransform: "uppercase", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            position: "relative",
+            textAlign: "center",
+            maxWidth: "560px",
+            margin: "0 auto 22px",
+          }}
+        >
+          <div
+            style={{
+              font: "500 11px 'IBM Plex Mono',monospace",
+              letterSpacing: ".1em",
+              color: "#85B7EB",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
             FAQ
           </div>
-          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(19px,2.6vw,26px)", color: "#fff", letterSpacing: "-.01em" }}>
+          <div
+            style={{
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 600,
+              fontSize: "clamp(19px,2.6vw,26px)",
+              color: "#fff",
+              letterSpacing: "-.01em",
+            }}
+          >
             Common questions
           </div>
         </div>
-        <div data-reveal="" style={{ position: "relative", maxWidth: "680px", margin: "0 auto", background: "rgba(255,255,255,.04)", border: "1px solid #0C3057", borderRadius: "14px", overflow: "hidden" }}>
+        <div
+          data-reveal=""
+          style={{
+            position: "relative",
+            maxWidth: "680px",
+            margin: "0 auto",
+            background: "rgba(255,255,255,.04)",
+            border: "1px solid #0C3057",
+            borderRadius: "14px",
+            overflow: "hidden",
+          }}
+        >
           {FAQS.map((f, i) => {
             const open = !!openFaq[i];
             return (
-              <div key={f.q} style={{ borderBottom: i === FAQS.length - 1 ? "none" : "1px solid #0C3057" }}>
+              <div
+                key={f.q}
+                style={{
+                  borderBottom:
+                    i === FAQS.length - 1 ? "none" : "1px solid #0C3057",
+                }}
+              >
                 <button
                   onClick={() => toggleFaq(i)}
                   style={{
@@ -606,12 +769,25 @@ export default function SolutionsClient() {
                   }}
                 >
                   <span>{f.q}</span>
-                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", color: "#85B7EB", flexShrink: 0 }}>
+                  <span
+                    style={{
+                      fontFamily: "'IBM Plex Mono',monospace",
+                      color: "#85B7EB",
+                      flexShrink: 0,
+                    }}
+                  >
                     {open ? "−" : "+"}
                   </span>
                 </button>
                 {open && (
-                  <div style={{ padding: "0 18px 16px", fontSize: "13px", color: "#B5D4F4", lineHeight: 1.7 }}>
+                  <div
+                    style={{
+                      padding: "0 18px 16px",
+                      fontSize: "13px",
+                      color: "#B5D4F4",
+                      lineHeight: 1.7,
+                    }}
+                  >
                     {f.a}
                   </div>
                 )}
@@ -622,23 +798,53 @@ export default function SolutionsClient() {
       </div>
 
       {/* CTA banner */}
-      <div style={{ background: "#185FA5", padding: "clamp(28px,4vw,44px) clamp(20px,4vw,52px)", position: "relative", overflow: "hidden" }}>
+      <div
+        style={{
+          background: "#185FA5",
+          padding: "clamp(28px,4vw,44px) clamp(20px,4vw,52px)",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
         <div
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: "radial-gradient(rgba(255,255,255,.28) 1px, transparent 1px)",
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,.28) 1px, transparent 1px)",
             backgroundSize: "22px 22px",
             opacity: 0.14,
             pointerEvents: "none",
           }}
         />
-        <div data-reveal="" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "20px", flexWrap: "wrap", maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}>
+        <div
+          data-reveal=""
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "20px",
+            flexWrap: "wrap",
+            maxWidth: SECTION_MAX_WIDTH,
+            marginInline: "auto",
+          }}
+        >
           <div>
-            <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(17px,2.2vw,22px)", color: "#fff", marginBottom: "6px" }}>
+            <div
+              style={{
+                fontFamily: "'Space Grotesk',sans-serif",
+                fontWeight: 600,
+                fontSize: "clamp(17px,2.2vw,22px)",
+                color: "#fff",
+                marginBottom: "6px",
+              }}
+            >
               Not sure which solution fits?
             </div>
-            <div style={{ fontSize: "13px", color: "#DCEAF9", lineHeight: 1.5 }}>
+            <div
+              style={{ fontSize: "13px", color: "#DCEAF9", lineHeight: 1.5 }}
+            >
               Book a free 30-minute consultation — we&apos;ll tell you exactly
               what PathPalz can do for your situation.
             </div>

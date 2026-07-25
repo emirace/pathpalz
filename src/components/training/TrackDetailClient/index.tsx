@@ -12,6 +12,7 @@ import TrainingPageFooter from "@/components/layout/SiteFooterBar";
 import Link from "next/link";
 import TrainingPaths from "./TrainingPaths";
 import SpecializedTracks from "./SpecializedTracks";
+import Instructors from "./Instructors";
 import { useGetAllTrackTypes } from "@/query/admin/types";
 import { useGetTypeSubTypes } from "@/query/admin/type-subs";
 import { useSetting } from "@/states/setting";
@@ -897,7 +898,13 @@ export default function TrackDetailClient() {
             </div>
           </div>
 
-          {/* 7. CTA */}
+          {/* 7. Instructors — API data */}
+          <Instructors
+            instructors={track.published_instructors}
+            trackTitle={track.title}
+          />
+
+          {/* 8. CTA */}
           <div
             style={{
               background: "#185FA5",
