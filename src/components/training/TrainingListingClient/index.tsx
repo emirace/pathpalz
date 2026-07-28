@@ -7,7 +7,7 @@ import { useTraining } from "@/context/TrainingContext";
 import { useGetTracks } from "@/query/training/tracks";
 import { SECTION_MAX_WIDTH } from "@/utils/layout";
 import TrainingTopBar from "@/components/layout/SiteTopBar";
-import TrainingPageFooter from "@/components/layout/SiteFooterBar";
+import SiteFooter from "@/components/layout/SiteFooter";
 import TrackGrid from "./TrackGrid";
 import PathToMastery from "@/components/training/PathToMastery";
 import HighPerformanceRhythm from "@/components/training/HighPerformanceRhythm";
@@ -437,7 +437,7 @@ export default function TrainingListingClient() {
         </div>
       </div>
 
-      <TrainingPageFooter />
+      <SiteFooter />
     </div>
   );
 }

@@ -7,8 +7,9 @@ import { useCheckout } from "@/query/training/payments";
 import { useGetUser } from "@/query/auth";
 import PaymentGatewayModal from "@/components/training/PaymentGatewayModal";
 import WaitlistModal from "@/components/training/WaitlistModal";
+import AdvisorContactModal from "@/components/training/AdvisorContactModal";
 import TrainingTopBar from "@/components/layout/SiteTopBar";
-import TrainingPageFooter from "@/components/layout/SiteFooterBar";
+import SiteFooter from "@/components/layout/SiteFooter";
 import Link from "next/link";
 import TrainingPaths from "./TrainingPaths";
 import SpecializedTracks from "./SpecializedTracks";
@@ -28,6 +29,7 @@ export default function TrackDetailClient() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isGuestModalOpen, setIsGuestModalOpen] = useState(false);
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
+  const [isAdvisorModalOpen, setIsAdvisorModalOpen] = useState(false);
   const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
   const [discountView, setDiscountView] = useState<"enter" | "generate">(
     "enter",
@@ -874,7 +876,7 @@ export default function TrackDetailClient() {
                     Questions about this track?
                   </div>
                   <button
-                    onClick={() => handleApply("training_track", track.id)}
+                    onClick={() => setIsAdvisorModalOpen(true)}
                     className="hover:bg-[#F1EFE8] transition-colors duration-150"
                     style={{
                       display: "flex",
@@ -985,7 +987,7 @@ export default function TrackDetailClient() {
             </div>
           </div>
 
-          <TrainingPageFooter />
+          <SiteFooter />
         </div>
       </div>
 
@@ -1003,6 +1005,14 @@ export default function TrackDetailClient() {
         onClose={() => setIsWaitlistModalOpen(false)}
         trackId={track.id}
         trackTitle={track.title}
+      />
+
+      <AdvisorContactModal
+        isOpen={isAdvisorModalOpen}
+        onClose={() => setIsAdvisorModalOpen(false)}
+        trackId={track.id}
+        trackTitle={track.title}
+        defaultEmail={user?.email ?? ""}
       />
 
       {/* Discount Code Modal */}

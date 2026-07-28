@@ -239,7 +239,7 @@ export function HeroSection({
               }}
             />
             30 seats per cohort — {seatsRemaining} remaining · enrolment closes
-            28 July
+            23 August
           </div>
         </div>
 
@@ -496,7 +496,7 @@ export function HeroSection({
           {
             label: "For students",
             labelColor: "#F0C88A",
-            title: "Up to 40% off every track",
+            title: "Up to 10% off every track",
             body: "Secondary school, college or university students get a significantly reduced price. Same curriculum, same cohort, same certificate.",
             cta: "Check student discount →",
             delay: "1s",

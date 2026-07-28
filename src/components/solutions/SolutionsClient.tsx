@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useTraining } from "@/context/TrainingContext";
 import SiteTopBar from "@/components/layout/SiteTopBar";
-import SiteFooterBar from "@/components/layout/SiteFooterBar";
+import SiteFooter from "@/components/layout/SiteFooter";
 import { SECTION_MAX_WIDTH } from "@/utils/layout";
 
 type RevealEl = HTMLElement & { _shown?: boolean };
@@ -883,7 +883,7 @@ export default function SolutionsClient() {
         </div>
       </div>
 
-      <SiteFooterBar />
+      <SiteFooter />
     </div>
   );
 }

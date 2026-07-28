@@ -5,7 +5,8 @@ import { Compass, X } from "lucide-react";
 
 const ENGINE_URL = "https://engine.pathpalz.com";
 const DELAY_MS = 10000;
-const STORAGE_KEY = "pp_assessment_popup_dismissed";
+const DISMISSED_KEY = "pp_assessment_popup_dismissed";
+const SHOWN_KEY = "pp_assessment_popup_shown";
 
 type View = "hidden" | "modal" | "widget";
 
@@ -13,9 +14,19 @@ export function AssessmentPopup() {
   const [view, setView] = useState<View>("hidden");
 
   useEffect(() => {
-    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    if (sessionStorage.getItem(DISMISSED_KEY)) return;
 
-    const timer = setTimeout(() => setView("modal"), DELAY_MS);
+    // The modal only interrupts once per session. On later pages it comes
+    // straight back as the floating widget instead of popping open again.
+    const alreadyShown = Boolean(sessionStorage.getItem(SHOWN_KEY));
+
+    const timer = setTimeout(
+      () => {
+        sessionStorage.setItem(SHOWN_KEY, "1");
+        setView(alreadyShown ? "widget" : "modal");
+      },
+      alreadyShown ? 0 : DELAY_MS,
+    );
     return () => clearTimeout(timer);
   }, []);
 
@@ -24,7 +35,7 @@ export function AssessmentPopup() {
   const collapseToWidget = () => setView("widget");
 
   const dismissForSession = () => {
-    sessionStorage.setItem(STORAGE_KEY, "1");
+    sessionStorage.setItem(DISMISSED_KEY, "1");
     setView("hidden");
   };
 

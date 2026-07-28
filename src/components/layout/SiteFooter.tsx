@@ -32,7 +32,7 @@ const COLUMNS = [
   },
 ];
 
-export function HomeFooter() {
+export default function SiteFooter() {
   return (
     <div
       style={{

@@ -15,35 +15,48 @@ const INSTRUCTOR_TUTORIALS: ITutorial[] = [
     title: "Attendance Management",
     description: "Record and manage attendance for your sessions.",
   },
+];
+
+const STUDENT_TUTORIALS: ITutorial[] = [
   {
     id: "680d90761c904fbb841971963d646ca9",
     title: "Student Attendance",
-    description: "See how students view and track their own attendance.",
+    description: "View and track your attendance for each session.",
   },
   {
     id: "8106fde6970d44208c8b159b99ed573c",
     title: "Student Profile, Enrolment & Assignment",
     description:
-      "Walk through the student side of profiles, enrolment and assignments.",
+      "Set up your profile, enrol on a track and submit your assignments.",
   },
 ];
 
-export default function InstructorTutorials() {
+interface DashboardTutorialsProps {
+  isInstructor: boolean;
+}
+
+export default function DashboardTutorials({
+  isInstructor,
+}: DashboardTutorialsProps) {
   const [activeTutorial, setActiveTutorial] = useState<ITutorial | null>(null);
+
+  const tutorials = isInstructor ? INSTRUCTOR_TUTORIALS : STUDENT_TUTORIALS;
 
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-lg font-bold text-[#00284F]">
-          Instructor Tutorials
+          {isInstructor ? "Instructor Tutorials" : "Getting Started"}
         </h3>
         <p className="text-sm text-gray-500">
-          Short walkthroughs of the tools in your instructor portal.
+          {isInstructor
+            ? "Short walkthroughs of the tools in your instructor portal."
+            : "Short walkthroughs of the tools in your student dashboard."}
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {INSTRUCTOR_TUTORIALS.map((tutorial) => (
+        {tutorials.map((tutorial) => (
           <button
             key={tutorial.id}
             type="button"

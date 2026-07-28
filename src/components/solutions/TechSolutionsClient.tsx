@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useTraining } from "@/context/TrainingContext";
 import SiteTopBar from "@/components/layout/SiteTopBar";
-import SiteFooterBar from "@/components/layout/SiteFooterBar";
+import SiteFooter from "@/components/layout/SiteFooter";
 import { SECTION_MAX_WIDTH } from "@/utils/layout";
 
 type RevealEl = HTMLElement & { _shown?: boolean };
@@ -408,7 +408,7 @@ export default function TechSolutionsClient() {
         </div>
       </div>
 
-      <SiteFooterBar />
+      <SiteFooter />
     </div>
   );
 }

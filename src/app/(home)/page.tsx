@@ -12,9 +12,10 @@ import { BuiltInSupport } from "./components/BuiltInSupport";
 import { WhyPathPalz } from "./components/WhyPathPalz";
 import { FoundingCohortBanner } from "./components/FoundingCohortBanner";
 import { BottomCTA } from "./components/BottomCTA";
-import { HomeFooter } from "./components/HomeFooter";
+import SiteFooter from "@/components/layout/SiteFooter";
 import { StickySeatsBar } from "./components/StickySeatsBar";
 import { DiscountModal } from "./components/DiscountModal";
+import { AssessmentPopup } from "@/components/layout/AssessmentPopup";
 import { useRouter } from "next/navigation";
 
 export default function Home() {
@@ -229,7 +230,7 @@ export default function Home() {
         <WhyPathPalz />
         <FoundingCohortBanner onOpenModal={() => router.push("/training")} />
         <BottomCTA onOpenModal={() => router.push("/training")} />
-        <HomeFooter />
+        <SiteFooter />
       </div>
 
       <StickySeatsBar
@@ -242,6 +243,7 @@ export default function Home() {
         setDtype={setDtype}
         onCloseModal={closeModal}
       />
+      <AssessmentPopup />
     </div>
   );
 }

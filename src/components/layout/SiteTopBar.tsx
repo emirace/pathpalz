@@ -73,12 +73,12 @@ export default function SiteTopBar({
                 flexShrink: 0,
               }}
             />
-            <span style={{ whiteSpace: "nowrap" }}>
+            <span style={{}}>
               {mode === "detail" && track
                 ? `August cohort now enrolling — ${track.title}.`
                 : "August cohort enrolling now."}{" "}
               <span style={{ color: "#B5D4F4" }}>
-                30 seats · closes 28 July.
+                30 seats · closes 23 August.
               </span>
             </span>
           </div>

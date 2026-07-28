@@ -1,7 +1,7 @@
 "use client";
 
 import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
+import SiteFooter from "@/components/layout/SiteFooter";
 import Announcement from "@/components/home/Announcement";
 import { usePathname } from "next/navigation";
 
@@ -22,7 +22,7 @@ export default function HomeLayout({
       <Announcement />
       <Navbar />
       {children}
-      <Footer />
+      <SiteFooter />
     </>
   );
 }
