@@ -9,24 +9,59 @@ import {
   MessageSquare,
   CheckCircle,
   ArrowRight,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
+import { useSendContactMessage } from "@/query/training/contact-us";
+import { getApiErrorMessage, notify } from "@/utils/notify";
+
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  phone: "",
+  subject: "",
+  message: "",
+};
 
 const ContactPage = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
+
+  const sendContactMessage = useSendContactMessage();
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitted(true);
-    }, 800);
+
+    sendContactMessage.mutate(
+      {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        subject: formData.subject.trim(),
+        message: formData.message.trim(),
+      },
+      {
+        onSuccess: () => {
+          setIsSubmitted(true);
+          setFormData(EMPTY_FORM);
+        },
+        onError: (error) => {
+          notify.error(
+            getApiErrorMessage(
+              error,
+              "Failed to send your message. Please try again.",
+            ),
+          );
+        },
+      },
+    );
   };
 
   const contactInfo = [
@@ -171,7 +206,10 @@ const ContactPage = () => {
                         </label>
                         <input
                           type="text"
+                          name="name"
                           required
+                          value={formData.name}
+                          onChange={handleChange}
                           placeholder="John Doe"
                           className="w-full h-12 px-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal text-[#00284F] transition-all"
                         />
@@ -182,7 +220,10 @@ const ContactPage = () => {
                         </label>
                         <input
                           type="email"
+                          name="email"
                           required
+                          value={formData.email}
+                          onChange={handleChange}
                           placeholder="john@example.com"
                           className="w-full h-12 px-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal text-[#00284F] transition-all"
                         />
@@ -191,11 +232,28 @@ const ContactPage = () => {
 
                     <div className="space-y-2">
                       <label className="text-xs font-bold text-[#00677D] uppercase tracking-wider px-1">
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        placeholder="(+44) 750 321 1801"
+                        className="w-full h-12 px-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal text-[#00284F] transition-all"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-[#00677D] uppercase tracking-wider px-1">
                         Subject
                       </label>
                       <input
                         type="text"
+                        name="subject"
                         required
+                        value={formData.subject}
+                        onChange={handleChange}
                         placeholder="How can we help?"
                         className="w-full h-12 px-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal text-[#00284F] transition-all"
                       />
@@ -206,8 +264,11 @@ const ContactPage = () => {
                         Message
                       </label>
                       <textarea
+                        name="message"
                         required
                         rows={4}
+                        value={formData.message}
+                        onChange={handleChange}
                         placeholder="Tell us about your project or enquiry..."
                         className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal text-[#00284F] transition-all resize-none"
                       />
@@ -215,10 +276,20 @@ const ContactPage = () => {
 
                     <button
                       type="submit"
-                      className="w-full h-14 bg-[#00677D] text-white font-bold text-base uppercase tracking-widest rounded-xl shadow-lg shadow-teal/20 hover:bg-[#00677D]/90 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-3 group"
+                      disabled={sendContactMessage.isPending}
+                      className="w-full h-14 bg-[#00677D] text-white font-bold text-base uppercase tracking-widest rounded-xl shadow-lg shadow-teal/20 hover:bg-[#00677D]/90 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-3 group disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                     >
-                      Send Message
-                      <Send className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                      {sendContactMessage.isPending ? (
+                        <>
+                          Sending
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        </>
+                      ) : (
+                        <>
+                          Send Message
+                          <Send className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                        </>
+                      )}
                     </button>
                   </form>
                 </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { useSubmitEnquiry } from "@/query/training/enquiry";
+import { useSendContactMessage } from "@/query/training/contact-us";
 import { getApiErrorMessage, notify } from "@/utils/notify";
 
 interface AdvisorContactModalProps {
@@ -22,17 +22,19 @@ const AdvisorContactModal = ({
 }: AdvisorContactModalProps) => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState(defaultEmail);
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const submitEnquiry = useSubmitEnquiry();
+  const sendContactMessage = useSendContactMessage();
 
   const handleClose = () => {
     setFullName("");
     setEmail(defaultEmail);
+    setPhone("");
     setMessage("");
     setIsSuccess(false);
-    submitEnquiry.reset();
+    sendContactMessage.reset();
     onClose();
   };
 
@@ -40,18 +42,13 @@ const AdvisorContactModal = ({
     e.preventDefault();
     if (!fullName.trim() || !email.trim() || !message.trim()) return;
 
-    submitEnquiry.mutate(
+    sendContactMessage.mutate(
       {
-        full_name: fullName.trim(),
+        name: fullName.trim(),
         email: email.trim(),
-        type: "advisor",
-        training_track_id: trackId,
-        motivation: message.trim(),
-        experience_level: "Not specified",
-        goal: `Speak to an advisor about ${trackTitle}`,
-        availability: "Not specified",
-        timeline: "Not specified",
-        extra_notes: "",
+        phone: phone.trim(),
+        subject: `Speak to an advisor about ${trackTitle} (Track #${trackId})`,
+        message: message.trim(),
       },
       {
         onSuccess: () => setIsSuccess(true),
@@ -59,7 +56,7 @@ const AdvisorContactModal = ({
           notify.error(
             getApiErrorMessage(
               error,
-              "Failed to send your enquiry. Please try again.",
+              "Failed to send your message. Please try again.",
             ),
           );
         },
@@ -271,6 +268,17 @@ const AdvisorContactModal = ({
             </div>
 
             <div>
+              <label style={labelStyle}>Phone Number</label>
+              <input
+                type="tel"
+                placeholder="(+44) 750 321 1801"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+
+            <div>
               <label style={labelStyle}>Your question</label>
               <textarea
                 required
@@ -284,18 +292,18 @@ const AdvisorContactModal = ({
 
             <button
               type="submit"
-              disabled={submitEnquiry.isPending}
+              disabled={sendContactMessage.isPending}
               style={{
                 font: "600 14.5px 'IBM Plex Sans',sans-serif",
-                background: submitEnquiry.isPending ? "#A1A09A" : "#185FA5",
+                background: sendContactMessage.isPending ? "#A1A09A" : "#185FA5",
                 color: "#fff",
                 padding: "11px 14px",
                 borderRadius: "9px",
                 border: "none",
-                cursor: submitEnquiry.isPending ? "not-allowed" : "pointer",
+                cursor: sendContactMessage.isPending ? "not-allowed" : "pointer",
               }}
             >
-              {submitEnquiry.isPending ? "Sending..." : "Send enquiry →"}
+              {sendContactMessage.isPending ? "Sending..." : "Send enquiry →"}
             </button>
           </form>
         )}

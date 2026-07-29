@@ -19,6 +19,7 @@ import {
   Users,
   ClipboardList,
   Tag,
+  Mail,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -63,6 +64,11 @@ const ADMIN_SIDEBAR_ITEMS = [
     name: "Discounts",
     icon: <Tag size={20} />,
     href: "/dashboard/admin/discounts",
+  },
+  {
+    name: "Contact Messages",
+    icon: <Mail size={20} />,
+    href: "/dashboard/admin/contact-messages",
   },
 ];
 
