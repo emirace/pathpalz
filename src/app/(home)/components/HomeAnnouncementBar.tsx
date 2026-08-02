@@ -49,7 +49,9 @@ export function HomeAnnouncementBar({ onOpenModal }: Props) {
           />
           <span>
             August cohort now enrolling — Software Development &amp; DevOps.{" "}
-            <span style={{ color: "#B5D4F4" }}>30 seats per cohort · closes 28 July.</span>
+            <span style={{ color: "#B5D4F4" }}>
+              30 seats per cohort · closes 23 Ausgust.
+            </span>
           </span>
         </div>
         <button

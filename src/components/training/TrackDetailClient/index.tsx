@@ -22,6 +22,7 @@ import { getApiErrorMessage, notify } from "@/utils/notify";
 import { useGetDiscountCodeRule } from "@/query/training/discount";
 import { getCurrencySymbol } from "@/utils/currency";
 import { SECTION_MAX_WIDTH } from "@/utils/layout";
+import { SUPPORT_WHATSAPP } from "@/constants/offlinePayment";
 
 export default function TrackDetailClient() {
   const { slug } = useParams();
@@ -257,6 +258,12 @@ export default function TrackDetailClient() {
     setDiscountCode("");
     setIsDiscountModalOpen(true);
   };
+
+  const guestWhatsappUrl = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
+    `Hi Pathpalz, I'd like to speak to someone about the ${
+      track?.title ?? "training"
+    } track before enrolling.`,
+  )}`;
 
   const handleDiscountContinue = () => {
     setIsDiscountModalOpen(false);
@@ -1590,6 +1597,24 @@ export default function TrackDetailClient() {
                 >
                   Continue to Discount Selection →
                 </button>
+              </div>
+
+              <div style={{ textAlign: "center", paddingTop: "4px" }}>
+                <p style={{ fontSize: "14.5px", color: "#8A8981" }}>
+                  Have questions first?{" "}
+                  <a
+                    href={guestWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      textDecoration: "none",
+                      color: "#185FA5",
+                      fontWeight: 600,
+                    }}
+                  >
+                    Speak to a human representative
+                  </a>
+                </p>
               </div>
 
               <div style={{ textAlign: "center", paddingTop: "8px" }}>
