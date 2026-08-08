@@ -151,7 +151,7 @@ export default function TrackDetailClient() {
     foundTrack?.slug || "",
   );
 
-  const { data: typesRes } = useGetAllTrackTypes({
+  const { data: typesRes, isLoading: isTypesLoading } = useGetAllTrackTypes({
     track_id: String(track?.id || ""),
   });
   const types = typesRes?.data || [];
@@ -160,10 +160,18 @@ export default function TrackDetailClient() {
     t.title.toLowerCase().includes("specialized"),
   );
 
-  const { data: subTypesRes } = useGetTypeSubTypes({
-    type_id: String(specializedType?.id || ""),
-  });
+  const { data: subTypesRes, isLoading: isSubTypesLoading } =
+    useGetTypeSubTypes({
+      type_id: String(specializedType?.id || ""),
+    });
   const specializedSubTypes = subTypesRes?.data || [];
+
+  // Mirrors what <SpecializedTracks /> itself decides to render, so the layout
+  // knows whether there is a left column to sit the instructors beside.
+  const hasSpecializedSection =
+    isTypesLoading ||
+    (!!specializedType &&
+      (isSubTypesLoading || specializedSubTypes.length > 0));
 
   const checkoutMutation = useCheckout();
 
@@ -696,15 +704,48 @@ export default function TrackDetailClient() {
             />
           </div>
 
-          {/* 5. Specialized Tracks Deep Dive — API data */}
-          <div id="sub_types" style={{ scrollMarginTop: "20px" }}>
-            <SpecializedTracks
-              trackId={String(track.id)}
-              onApply={handleApply}
-              isOpen={isOpen}
-              onJoinWaitlist={() => setIsWaitlistModalOpen(true)}
+          {/* 5. Specialized Tracks Deep Dive + Instructors — API data */}
+          {hasSpecializedSection ? (
+            <div
+              id="sub_types"
+              style={{
+                background: "#fff",
+                backgroundImage:
+                  "radial-gradient(rgba(24,95,165,.04) 1px,transparent 1px),radial-gradient(circle at 0% 100%,rgba(24,95,165,.06),transparent 42%)",
+                backgroundSize: "24px 24px,100% 100%",
+                padding: "clamp(48px,6vw,72px) clamp(20px,4vw,52px)",
+                borderBottom: "1px solid #E7E4DB",
+                scrollMarginTop: "20px",
+              }}
+            >
+              <div
+                className={
+                  track.published_instructors?.length
+                    ? "grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_250px]"
+                    : "grid grid-cols-1"
+                }
+                style={{ maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}
+              >
+                <SpecializedTracks
+                  variant="inline"
+                  trackId={String(track.id)}
+                  onApply={handleApply}
+                  isOpen={isOpen}
+                  onJoinWaitlist={() => setIsWaitlistModalOpen(true)}
+                />
+                <Instructors
+                  variant="sidebar"
+                  instructors={track.published_instructors}
+                  trackTitle={track.title}
+                />
+              </div>
+            </div>
+          ) : (
+            <Instructors
+              instructors={track.published_instructors}
+              trackTitle={track.title}
             />
-          </div>
+          )}
 
           {/* 6. What you'll achieve + Prerequisites */}
           <div
@@ -907,13 +948,7 @@ export default function TrackDetailClient() {
             </div>
           </div>
 
-          {/* 7. Instructors — API data */}
-          <Instructors
-            instructors={track.published_instructors}
-            trackTitle={track.title}
-          />
-
-          {/* 8. CTA */}
+          {/* 7. CTA */}
           <div
             style={{
               background: "#185FA5",

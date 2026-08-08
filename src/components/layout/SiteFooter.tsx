@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { SECTION_MAX_WIDTH } from "@/utils/layout";
+import { useGetTracks } from "@/query/training/tracks";
 
 const COLUMNS = [
-  {
-    heading: "Training",
-    links: [
-      { label: "Software Development", href: "/training" },
-      { label: "DevOps Engineering", href: "/training" },
-      { label: "Data Science & AI", href: "/training" },
-    ],
-  },
   {
     heading: "Company",
     links: [
@@ -33,6 +26,20 @@ const COLUMNS = [
 ];
 
 export default function SiteFooter() {
+  const { data: tracks } = useGetTracks();
+
+  const trainingColumn = {
+    heading: "Training",
+    links: tracks?.length
+      ? tracks.map((track) => ({
+          label: track.title,
+          href: `/training/${track.slug}`,
+        }))
+      : [{ label: "All Tracks", href: "/training" }],
+  };
+
+  const columns = [trainingColumn, ...COLUMNS];
+
   return (
     <div
       style={{
@@ -69,7 +76,7 @@ export default function SiteFooter() {
             paddingTop: "22px",
           }}
         >
-          {COLUMNS.map((col) => (
+          {columns.map((col) => (
             <div key={col.heading}>
               <div
                 style={{

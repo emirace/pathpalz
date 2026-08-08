@@ -15,6 +15,11 @@ const INSTRUCTOR_TUTORIALS: ITutorial[] = [
     title: "Attendance Management",
     description: "Record and manage attendance for your sessions.",
   },
+  {
+    id: "453c5be8858e4d99b5e9fd35a7111aec",
+    title: "Assignment Management",
+    description: "Create and manage assignments for your students.",
+  },
 ];
 
 const STUDENT_TUTORIALS: ITutorial[] = [

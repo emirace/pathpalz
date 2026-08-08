@@ -71,20 +71,6 @@ export function BottomCTA({ onOpenModal }: Props) {
           >
             Go to training page
           </button>
-          <button
-            className="hover:bg-[#F1EFE8] transition-colors duration-150"
-            style={{
-              font: "600 14.5px 'IBM Plex Sans',sans-serif",
-              background: "none",
-              color: "#2C2C2A",
-              padding: "11px 20px",
-              borderRadius: "9px",
-              border: "1px solid #D3D1C7",
-              cursor: "pointer",
-            }}
-          >
-            Download curriculum PDF
-          </button>
         </div>
       </div>
     </div>

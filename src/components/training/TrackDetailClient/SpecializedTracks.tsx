@@ -13,6 +13,12 @@ interface SpecializedTracksProps {
   onApply: (type: "training_track" | "type" | "sub_type", id: number) => void;
   isOpen: boolean;
   onJoinWaitlist: () => void;
+  /**
+   * "section" renders its own full-width band. "inline" drops the band chrome
+   * and dissolves into the caller's grid (`display: contents`) so the header
+   * can span every column while the cards occupy a single one.
+   */
+  variant?: "section" | "inline";
 }
 
 const SubTypeCard = ({
@@ -153,7 +159,9 @@ export default function SpecializedTracks({
   onApply,
   isOpen,
   onJoinWaitlist,
+  variant = "section",
 }: SpecializedTracksProps) {
+  const isInline = variant === "inline";
   const [isSyllabusModalOpen, setIsSyllabusModalOpen] = React.useState(false);
   const [selectedSubType, setSelectedSubType] = React.useState<ISubType | null>(
     null,
@@ -181,15 +189,30 @@ export default function SpecializedTracks({
 
   return (
     <div
-      style={{
-        background: "#fff",
-        backgroundImage: "radial-gradient(rgba(24,95,165,.04) 1px,transparent 1px),radial-gradient(circle at 0% 100%,rgba(24,95,165,.06),transparent 42%)",
-        backgroundSize: "24px 24px,100% 100%",
-        padding: "clamp(48px,6vw,72px) clamp(20px,4vw,52px)",
-        borderBottom: "1px solid #E7E4DB",
-      }}
+      style={
+        isInline
+          ? // Dissolve into the parent grid so the header and the cards become
+            // two separate rows of the left column, letting the instructors
+            // rail sit alongside both.
+            { display: "contents" }
+          : {
+              background: "#fff",
+              backgroundImage:
+                "radial-gradient(rgba(24,95,165,.04) 1px,transparent 1px),radial-gradient(circle at 0% 100%,rgba(24,95,165,.06),transparent 42%)",
+              backgroundSize: "24px 24px,100% 100%",
+              padding: "clamp(48px,6vw,72px) clamp(20px,4vw,52px)",
+              borderBottom: "1px solid #E7E4DB",
+            }
+      }
     >
-      <div data-reveal="" style={{ textAlign: "center", maxWidth: "680px", margin: "0 auto 48px" }}>
+      <div
+        data-reveal=""
+        style={{
+          textAlign: isInline ? "left" : "center",
+          maxWidth: isInline ? "none" : "680px",
+          margin: isInline ? 0 : "0 auto 48px",
+        }}
+      >
         <div
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
@@ -220,7 +243,15 @@ export default function SpecializedTracks({
           Choose your discipline. Each track is designed for specialized industry readiness.
         </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "14px", maxWidth: "960px", margin: "0 auto" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))",
+          gap: "14px",
+          maxWidth: isInline ? "none" : "960px",
+          margin: isInline ? 0 : "0 auto",
+        }}
+      >
         {subTypes.map((subType) => (
           <SubTypeCard
             key={subType.id}
