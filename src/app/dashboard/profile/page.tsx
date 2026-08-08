@@ -77,7 +77,7 @@ export default function ProfilePage() {
     data.append("first_name", formData.first_name);
     data.append("last_name", formData.last_name);
     data.append("phone_number", formData.phone_number);
-    data.append("bio", formData.bio);
+    data.append("description", formData.bio);
     data.append("social_media_link", formData.social_media_link);
     data.append("is_published", String(formData.is_published));
     if (selectedImage) {
