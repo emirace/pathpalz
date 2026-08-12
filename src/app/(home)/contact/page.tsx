@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useSendContactMessage } from "@/query/training/contact-us";
 import { getApiErrorMessage, notify } from "@/utils/notify";
+import { SOCIAL_LINKS } from "@/constants/socials";
 
 const EMPTY_FORM = {
   name: "",
@@ -89,17 +90,6 @@ const ContactPage = () => {
     },
   ];
 
-  const socialLink = [
-    {
-      name: "Linkdln",
-      link: "https://www.linkedin.com/company/pathpalz/",
-    },
-    {
-      name: "Instagram",
-      link: "https://www.instagram.com/pathpalz?igsh=czN3NTF1ZTkyanV5",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
@@ -167,7 +157,7 @@ const ContactPage = () => {
                   Follow Us
                 </p>
                 <div className="flex gap-4">
-                  {socialLink.map((item) => (
+                  {SOCIAL_LINKS.map((item) => (
                     <Link
                       key={item.name}
                       href={item.link}

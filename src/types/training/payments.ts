@@ -12,7 +12,7 @@ export interface ICheckoutRequest {
   item_type: "training_track" | "type" | "sub_type";
   item_id: number;
   gateway: "stripe" | "paystack";
-  priceType: "price_ngn" | "price_gbp"
+  priceType: "price_ngn" | "price_gbp";
   email?: string;
   full_name?: string;
   phoneNumber?: string;
@@ -24,6 +24,7 @@ export interface ICheckoutRequest {
   apartment_number?: string;
   success_url?: string;
   cancel_url?: string;
+  referral_email?: string;
 }
 
 export interface ICheckoutResponse {

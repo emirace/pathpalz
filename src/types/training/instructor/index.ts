@@ -163,6 +163,22 @@ export interface IGetAttendanceByModule {
   data: IStudentAttendace[];
 }
 
+export interface IInstructorProfile {
+  id: number;
+  user_id: number;
+  description: string | null;
+  is_published: boolean | number;
+  social_media_link: string | null;
+  profile_image?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface IInstructorProfileResponse {
+  success: boolean;
+  data: IInstructorProfile;
+}
+
 export interface IAssignmentAnalytics {
   success: boolean,
   data: {

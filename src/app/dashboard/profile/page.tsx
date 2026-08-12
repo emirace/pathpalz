@@ -2,6 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useGetUser, useUpdateProfile } from "@/query/auth";
+import {
+  useGetInstructorProfile,
+  useUpdateInstructor,
+} from "@/query/training/instructor";
 import Image from "next/image";
 import {
   User,
@@ -23,12 +27,18 @@ export default function ProfilePage() {
   const { data: user, isLoading } = useGetUser();
   const updateProfileMutation = useUpdateProfile();
 
+  // description / social_media_link / is_published live on the instructor
+  // record in the training service, not on the auth user.
+  const isInstructor = Boolean(user?.usertype?.includes("instructor"));
+  const { data: instructorProfile } = useGetInstructorProfile(isInstructor);
+  const updateInstructorMutation = useUpdateInstructor();
+
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     first_name: "",
     last_name: "",
     phone_number: "",
-    bio: "",
+    description: "",
     social_media_link: "",
     is_published: false,
   });
@@ -39,22 +49,36 @@ export default function ProfilePage() {
     message: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isSaving =
+    updateProfileMutation.isPending || updateInstructorMutation.isPending;
 
   useEffect(() => {
     const updateForm = () => {
       if (user) {
-        setFormData({
+        setFormData((prev) => ({
+          ...prev,
           first_name: user.first_name || "",
           last_name: user.last_name || "",
           phone_number: user.phone_number || "",
-          bio: user.bio || "",
-          social_media_link: user.social_media_link || "",
-          is_published: Boolean(user.is_published),
-        });
+        }));
       }
     };
     updateForm();
   }, [user]);
+
+  useEffect(() => {
+    const updateInstructorForm = () => {
+      if (instructorProfile) {
+        setFormData((prev) => ({
+          ...prev,
+          description: instructorProfile.description || "",
+          social_media_link: instructorProfile.social_media_link || "",
+          is_published: Boolean(instructorProfile.is_published),
+        }));
+      }
+    };
+    updateInstructorForm();
+  }, [instructorProfile]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -71,41 +95,50 @@ export default function ProfilePage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const data = new FormData();
     data.append("first_name", formData.first_name);
     data.append("last_name", formData.last_name);
     data.append("phone_number", formData.phone_number);
-    data.append("description", formData.bio);
-    data.append("social_media_link", formData.social_media_link);
-    data.append("is_published", String(formData.is_published));
     if (selectedImage) {
       data.append("profile_image", selectedImage);
     }
 
-    updateProfileMutation.mutate(data, {
-      onSuccess: () => {
-        setNotification({
-          type: "success",
-          message: "Profile updated successfully.",
+    try {
+      await updateProfileMutation.mutateAsync(data);
+
+      // Instructor-only fields go to the training service, not /user/profile.
+      if (isInstructor) {
+        await updateInstructorMutation.mutateAsync({
+          description: formData.description,
+          social_media_link: formData.social_media_link,
+          is_published: formData.is_published,
         });
-        setSelectedImage(null);
-        setImagePreview(null);
-        // close modal shortly after showing success message
-        setTimeout(() => {
-          setIsEditModalOpen(false);
-          setNotification(null);
-        }, 1500);
-      },
-      onError: (error: any) => {
-        const msg =
-          error?.response?.data?.message ||
-          error?.message ||
-          "Could not update profile. Please try again.";
-        setNotification({ type: "error", message: msg });
-      },
-    });
+      }
+
+      setNotification({
+        type: "success",
+        message: "Profile updated successfully.",
+      });
+      setSelectedImage(null);
+      setImagePreview(null);
+      // close modal shortly after showing success message
+      setTimeout(() => {
+        setIsEditModalOpen(false);
+        setNotification(null);
+      }, 1500);
+    } catch (error) {
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Could not update profile. Please try again.";
+      setNotification({ type: "error", message: msg });
+    }
   };
 
   if (isLoading) {
@@ -125,8 +158,9 @@ export default function ProfilePage() {
   }
 
   const fullName = `${user.first_name || ""} ${user.last_name || ""}`.trim();
-  const socialMediaLink = user.social_media_link || user.social_link || "";
-  const isInstructor = Boolean(user.usertype?.includes("instructor"));
+  const socialMediaLink = instructorProfile?.social_media_link || "";
+  const description = instructorProfile?.description || "";
+  const isPublished = Boolean(instructorProfile?.is_published);
 
   return (
     <div className="mx-auto max-w-4xl p-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -259,19 +293,19 @@ export default function ProfilePage() {
               <div className="flex items-start gap-4 rounded-xl border border-transparent p-4 transition-all hover:border-gray-100 hover:bg-gray-50 hover:shadow-sm">
                 <div
                   className={`rounded-full p-3 shadow-inner ${
-                    user.is_published
+                    isPublished
                       ? "bg-teal/10 text-teal"
                       : "bg-gray-100 text-gray-500"
                   }`}
                 >
-                  {user.is_published ? <Globe size={20} /> : <Lock size={20} />}
+                  {isPublished ? <Globe size={20} /> : <Lock size={20} />}
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">
                     Profile Visibility
                   </p>
                   <p className="mt-1 font-medium text-gray-900">
-                    {user.is_published ? "Public" : "Private"}
+                    {isPublished ? "Public" : "Private"}
                   </p>
                 </div>
               </div>
@@ -280,49 +314,51 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* About Card */}
-      <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
-        <h3 className="mb-6 text-lg font-semibold text-gray-900 border-b border-gray-100 pb-4">
-          About
-        </h3>
+      {/* About Card — instructor-only fields */}
+      {isInstructor && (
+        <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+          <h3 className="mb-6 text-lg font-semibold text-gray-900 border-b border-gray-100 pb-4">
+            About
+          </h3>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex items-start gap-4 rounded-xl border border-transparent p-4 transition-all hover:border-gray-100 hover:bg-gray-50 hover:shadow-sm">
-            <div className="rounded-full bg-amber-50 p-3 text-amber-600 shadow-inner">
-              <FileText size={20} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex items-start gap-4 rounded-xl border border-transparent p-4 transition-all hover:border-gray-100 hover:bg-gray-50 hover:shadow-sm">
+              <div className="rounded-full bg-amber-50 p-3 text-amber-600 shadow-inner">
+                <FileText size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">Bio</p>
+                <p className="mt-1 whitespace-pre-line font-medium text-gray-900">
+                  {description || "Not provided"}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-medium text-gray-500">Bio</p>
-              <p className="mt-1 whitespace-pre-line font-medium text-gray-900">
-                {user.bio || "Not provided"}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-start gap-4 rounded-xl border border-transparent p-4 transition-all hover:border-gray-100 hover:bg-gray-50 hover:shadow-sm">
-            <div className="rounded-full bg-cyan-50 p-3 text-cyan-600 shadow-inner">
-              <LinkIcon size={20} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-500">
-                Social Media Link
-              </p>
-              {socialMediaLink ? (
-                <a
-                  href={socialMediaLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 block break-words font-medium text-navy transition-colors hover:text-teal hover:underline"
-                >
-                  {socialMediaLink}
-                </a>
-              ) : (
-                <p className="mt-1 font-medium text-gray-900">Not provided</p>
-              )}
+            <div className="flex items-start gap-4 rounded-xl border border-transparent p-4 transition-all hover:border-gray-100 hover:bg-gray-50 hover:shadow-sm">
+              <div className="rounded-full bg-cyan-50 p-3 text-cyan-600 shadow-inner">
+                <LinkIcon size={20} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-gray-500">
+                  Social Media Link
+                </p>
+                {socialMediaLink ? (
+                  <a
+                    href={socialMediaLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 block break-words font-medium text-navy transition-colors hover:text-teal hover:underline"
+                  >
+                    {socialMediaLink}
+                  </a>
+                ) : (
+                  <p className="mt-1 font-medium text-gray-900">Not provided</p>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Edit Profile Modal */}
       {isEditModalOpen && (
@@ -434,40 +470,46 @@ export default function ProfilePage() {
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="bio"
-                  className="mb-1 block text-sm font-medium text-gray-700"
-                >
-                  Bio
-                </label>
-                <textarea
-                  id="bio"
-                  name="bio"
-                  value={formData.bio}
-                  onChange={handleInputChange}
-                  rows={4}
-                  className="w-full resize-none rounded-lg border text-black border-gray-300 px-4 py-2 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20"
-                />
-              </div>
+              {/* Bio, social link and visibility live on the instructor
+                  profile, so they are only editable by instructors. */}
+              {isInstructor && (
+                <div>
+                  <label
+                    htmlFor="description"
+                    className="mb-1 block text-sm font-medium text-gray-700"
+                  >
+                    Bio
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                    rows={4}
+                    className="w-full resize-none rounded-lg border text-black border-gray-300 px-4 py-2 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20"
+                  />
+                </div>
+              )}
 
-              <div>
-                <label
-                  htmlFor="social_media_link"
-                  className="mb-1 block text-sm font-medium text-gray-700"
-                >
-                  Social Media Link
-                </label>
-                <input
-                  type="url"
-                  id="social_media_link"
-                  name="social_media_link"
-                  value={formData.social_media_link}
-                  onChange={handleInputChange}
-                  placeholder="https://"
-                  className="w-full rounded-lg border text-black border-gray-300 px-4 py-2 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20"
-                />
-              </div>
+              {isInstructor && (
+                <div>
+                  <label
+                    htmlFor="social_media_link"
+                    className="mb-1 block text-sm font-medium text-gray-700"
+                  >
+                    Social Media Link
+                  </label>
+                  <input
+                    type="url"
+                    id="social_media_link"
+                    name="social_media_link"
+                    value={formData.social_media_link}
+                    onChange={handleInputChange}
+                    placeholder="https://"
+                    className="w-full rounded-lg border text-black border-gray-300 px-4 py-2 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20"
+                  />
+                </div>
+              )}
 
               {/* Profile Visibility */}
               {isInstructor && (
@@ -518,10 +560,10 @@ export default function ProfilePage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={updateProfileMutation.isPending}
+                  disabled={isSaving}
                   className="flex items-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-medium text-white transition-all hover:bg-navy/90 hover:shadow-md disabled:opacity-50"
                 >
-                  {updateProfileMutation.isPending ? (
+                  {isSaving ? (
                     <>
                       <Loader2 size={16} className="animate-spin" />
                       Saving...

@@ -194,7 +194,10 @@ export default function AboutClient() {
   }, []);
 
   return (
-    <div ref={rootRef} style={{ width: "100%", fontFamily: "'IBM Plex Sans', sans-serif" }}>
+    <div
+      ref={rootRef}
+      style={{ width: "100%", fontFamily: "'IBM Plex Sans', sans-serif" }}
+    >
       <SiteTopBar mode="listing" onReserveSeat={() => openModal("apply")} />
 
       {/* Hero */}
@@ -225,7 +228,8 @@ export default function AboutClient() {
             width: "340px",
             height: "340px",
             borderRadius: "50%",
-            background: "radial-gradient(circle,rgba(79,183,154,.5),transparent 68%)",
+            background:
+              "radial-gradient(circle,rgba(79,183,154,.5),transparent 68%)",
             filter: "blur(38px)",
             top: "-14%",
             left: "6%",
@@ -239,7 +243,8 @@ export default function AboutClient() {
             width: "300px",
             height: "300px",
             borderRadius: "50%",
-            background: "radial-gradient(circle,rgba(24,95,165,.55),transparent 68%)",
+            background:
+              "radial-gradient(circle,rgba(24,95,165,.55),transparent 68%)",
             filter: "blur(34px)",
             top: "6%",
             right: "8%",
@@ -250,7 +255,8 @@ export default function AboutClient() {
         <div
           style={{
             position: "relative",
-            padding: "clamp(32px,5vw,60px) clamp(20px,4vw,52px) clamp(36px,5.5vw,64px)",
+            padding:
+              "clamp(32px,5vw,60px) clamp(20px,4vw,52px) clamp(36px,5.5vw,64px)",
             maxWidth: "680px",
             margin: "0 auto",
             textAlign: "center",
@@ -303,7 +309,8 @@ export default function AboutClient() {
               animation: "fadeSlideUp .6s cubic-bezier(.22,1,.36,1) both .22s",
             }}
           >
-            We built the training we <span style={{ color: "#4FB79A" }}>wished</span> existed.
+            We built the training we{" "}
+            <span style={{ color: "#4FB79A" }}>wished</span> existed.
           </h1>
           <p
             style={{
@@ -315,11 +322,12 @@ export default function AboutClient() {
               animation: "fadeSlideUp .6s cubic-bezier(.22,1,.36,1) both .3s",
             }}
           >
-            PathPalz was founded on a single belief: that the gap between wanting a
-            tech career and having one is not a talent problem. It is a support
-            problem. The courses exist. The content exists. What was missing was
-            the accountability, the community, and the human infrastructure that
-            makes people actually finish — and actually get hired.
+            PathPalz was founded on a single belief: that the gap between
+            wanting a tech career and having one is not a talent problem. It is
+            a support problem. The courses exist. The content exists. What was
+            missing was the accountability, the community, and the human
+            infrastructure that makes people actually finish — and actually get
+            hired.
           </p>
           <div
             style={{
@@ -333,7 +341,7 @@ export default function AboutClient() {
             }}
           >
             {[
-              "Founded 2025",
+              "Founded 2024",
               "UK and Nigeria",
               "Tech training and software",
               "Precision in development, human in approach",
@@ -367,21 +375,53 @@ export default function AboutClient() {
           borderBottom: "1px solid #E7E4DB",
         }}
       >
-        <div data-reveal="" style={{ textAlign: "center", maxWidth: "620px", margin: "0 auto 26px" }}>
-          <div style={{ font: "500 12.5px 'IBM Plex Mono',monospace", letterSpacing: ".1em", color: "#8A8981", textTransform: "uppercase", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            textAlign: "center",
+            maxWidth: "620px",
+            margin: "0 auto 26px",
+          }}
+        >
+          <div
+            style={{
+              font: "500 12.5px 'IBM Plex Mono',monospace",
+              letterSpacing: ".1em",
+              color: "#8A8981",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
             // What we do
           </div>
-          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(23px,3.1vw,32px)", color: "#2C2C2A", letterSpacing: "-.01em", marginBottom: "8px" }}>
+          <div
+            style={{
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 600,
+              fontSize: "clamp(23px,3.1vw,32px)",
+              color: "#2C2C2A",
+              letterSpacing: "-.01em",
+              marginBottom: "8px",
+            }}
+          >
             Two sides of one mission
           </div>
           <div style={{ fontSize: "16px", color: "#5F5E5A", lineHeight: 1.6 }}>
-            PathPalz operates two arms that reinforce each other. The training arm
-            produces job-ready engineers. The software arm employs the best of
-            them — and uses that real-world client work to keep our curriculum
-            sharp and current.
+            PathPalz operates two arms that reinforce each other. The training
+            arm produces job-ready engineers. The software arm employs the best
+            of them — and uses that real-world client work to keep our
+            curriculum sharp and current.
           </div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "16px", maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))",
+            gap: "16px",
+            maxWidth: SECTION_MAX_WIDTH,
+            marginInline: "auto",
+          }}
+        >
           {ENGINES.map((engine, i) => (
             <div
               key={engine.title}
@@ -393,7 +433,8 @@ export default function AboutClient() {
                 border: "1px solid #E7E4DB",
                 borderRadius: "16px",
                 overflow: "hidden",
-                transition: "transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s",
+                transition:
+                  "transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s",
               }}
             >
               <div style={{ padding: "24px 24px 18px" }}>
@@ -413,17 +454,48 @@ export default function AboutClient() {
                 >
                   {engine.icon}
                 </span>
-                <div style={{ font: "600 11.5px 'IBM Plex Mono',monospace", letterSpacing: ".08em", textTransform: "uppercase", color: engine.eyebrowColor, marginBottom: "8px" }}>
+                <div
+                  style={{
+                    font: "600 11.5px 'IBM Plex Mono',monospace",
+                    letterSpacing: ".08em",
+                    textTransform: "uppercase",
+                    color: engine.eyebrowColor,
+                    marginBottom: "8px",
+                  }}
+                >
                   {engine.eyebrow}
                 </div>
-                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "19px", color: "#042C53", marginBottom: "10px" }}>
+                <div
+                  style={{
+                    fontFamily: "'Space Grotesk',sans-serif",
+                    fontWeight: 600,
+                    fontSize: "19px",
+                    color: "#042C53",
+                    marginBottom: "10px",
+                  }}
+                >
                   {engine.title}
                 </div>
-                <div style={{ fontSize: "14.5px", color: "#5F5E5A", lineHeight: 1.65 }}>
+                <div
+                  style={{
+                    fontSize: "14.5px",
+                    color: "#5F5E5A",
+                    lineHeight: 1.65,
+                  }}
+                >
                   {engine.body}
                 </div>
               </div>
-              <div style={{ padding: "14px 24px", borderTop: "1px solid #E7E4DB", background: "#FBFAF6", display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              <div
+                style={{
+                  padding: "14px 24px",
+                  borderTop: "1px solid #E7E4DB",
+                  background: "#FBFAF6",
+                  display: "flex",
+                  gap: "6px",
+                  flexWrap: "wrap",
+                }}
+              >
                 {engine.tags.map((tag) => (
                   <span
                     key={tag.label}
@@ -458,22 +530,56 @@ export default function AboutClient() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: "radial-gradient(rgba(133,183,235,.3) 1px,transparent 1px)",
+            backgroundImage:
+              "radial-gradient(rgba(133,183,235,.3) 1px,transparent 1px)",
             backgroundSize: "26px 26px",
             opacity: 0.08,
             animation: "gridPulse 6s ease-in-out infinite",
             pointerEvents: "none",
           }}
         />
-        <div data-reveal="" style={{ position: "relative", textAlign: "center", maxWidth: "620px", margin: "0 auto 26px" }}>
-          <div style={{ font: "500 12.5px 'IBM Plex Mono',monospace", letterSpacing: ".1em", color: "#85B7EB", textTransform: "uppercase", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            position: "relative",
+            textAlign: "center",
+            maxWidth: "620px",
+            margin: "0 auto 26px",
+          }}
+        >
+          <div
+            style={{
+              font: "500 12.5px 'IBM Plex Mono',monospace",
+              letterSpacing: ".1em",
+              color: "#85B7EB",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
             // Methodology
           </div>
-          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(22px,3vw,29px)", color: "#fff", letterSpacing: "-.01em" }}>
+          <div
+            style={{
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 600,
+              fontSize: "clamp(22px,3vw,29px)",
+              color: "#fff",
+              letterSpacing: "-.01em",
+            }}
+          >
             The PathPalz model
           </div>
         </div>
-        <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "14px", maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}>
+        <div
+          style={{
+            position: "relative",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
+            gap: "14px",
+            maxWidth: SECTION_MAX_WIDTH,
+            marginInline: "auto",
+          }}
+        >
           {MODEL_ITEMS.map((item, i) => (
             <div
               key={item.title}
@@ -485,7 +591,8 @@ export default function AboutClient() {
                 border: "1px solid #0C3057",
                 borderRadius: "14px",
                 padding: "22px",
-                transition: "transform .22s cubic-bezier(.22,1,.36,1), background .22s",
+                transition:
+                  "transform .22s cubic-bezier(.22,1,.36,1), background .22s",
               }}
             >
               <span
@@ -505,10 +612,18 @@ export default function AboutClient() {
               >
                 {item.icon}
               </span>
-              <div style={{ font: "600 16px 'IBM Plex Sans',sans-serif", color: "#fff", marginBottom: "6px" }}>
+              <div
+                style={{
+                  font: "600 16px 'IBM Plex Sans',sans-serif",
+                  color: "#fff",
+                  marginBottom: "6px",
+                }}
+              >
                 {item.title}
               </div>
-              <div style={{ fontSize: "14px", color: "#85B7EB", lineHeight: 1.6 }}>
+              <div
+                style={{ fontSize: "14px", color: "#85B7EB", lineHeight: 1.6 }}
+              >
                 {item.body}
               </div>
             </div>
@@ -517,7 +632,13 @@ export default function AboutClient() {
       </div>
 
       {/* Quote */}
-      <div style={{ background: "#fff", padding: "clamp(32px,4vw,54px) clamp(20px,4vw,52px)", borderBottom: "1px solid #E7E4DB" }}>
+      <div
+        style={{
+          background: "#fff",
+          padding: "clamp(32px,4vw,54px) clamp(20px,4vw,52px)",
+          borderBottom: "1px solid #E7E4DB",
+        }}
+      >
         <div
           data-reveal=""
           style={{
@@ -534,21 +655,49 @@ export default function AboutClient() {
             style={{
               position: "absolute",
               inset: 0,
-              backgroundImage: "radial-gradient(rgba(133,183,235,.3) 1px,transparent 1px)",
+              backgroundImage:
+                "radial-gradient(rgba(133,183,235,.3) 1px,transparent 1px)",
               backgroundSize: "26px 26px",
               opacity: 0.1,
               pointerEvents: "none",
             }}
           />
-          <div style={{ position: "relative", fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: "60px", lineHeight: 1, color: "#185FA5", marginBottom: "6px" }}>
+          <div
+            style={{
+              position: "relative",
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 700,
+              fontSize: "60px",
+              lineHeight: 1,
+              color: "#185FA5",
+              marginBottom: "6px",
+            }}
+          >
             &quot;
           </div>
-          <div style={{ position: "relative", fontSize: "19px", color: "#fff", lineHeight: 1.65, fontStyle: "italic", textAlign: "center", marginBottom: "14px" }}>
+          <div
+            style={{
+              position: "relative",
+              fontSize: "19px",
+              color: "#fff",
+              lineHeight: 1.65,
+              fontStyle: "italic",
+              textAlign: "center",
+              marginBottom: "14px",
+            }}
+          >
             &quot;The tech industry doesn&apos;t just need more coders; it needs
             engineers who understand systems, communicate effectively, and take
             ownership. That&apos;s the gap PathPalz fills.&quot;
           </div>
-          <div style={{ position: "relative", font: "500 12.5px 'IBM Plex Mono',monospace", color: "#85B7EB", textAlign: "center" }}>
+          <div
+            style={{
+              position: "relative",
+              font: "500 12.5px 'IBM Plex Mono',monospace",
+              color: "#85B7EB",
+              textAlign: "center",
+            }}
+          >
             PathPalz founders
           </div>
         </div>
@@ -565,21 +714,74 @@ export default function AboutClient() {
           borderBottom: "1px solid #E7E4DB",
         }}
       >
-        <div data-reveal="" style={{ textAlign: "center", maxWidth: "620px", margin: "0 auto 24px" }}>
-          <div style={{ font: "500 12.5px 'IBM Plex Mono',monospace", letterSpacing: ".1em", color: "#8A8981", textTransform: "uppercase", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            textAlign: "center",
+            maxWidth: "620px",
+            margin: "0 auto 24px",
+          }}
+        >
+          <div
+            style={{
+              font: "500 12.5px 'IBM Plex Mono',monospace",
+              letterSpacing: ".1em",
+              color: "#8A8981",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
             // Our story
           </div>
-          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(22px,3vw,29px)", color: "#2C2C2A", letterSpacing: "-.01em" }}>
+          <div
+            style={{
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 600,
+              fontSize: "clamp(22px,3vw,29px)",
+              color: "#2C2C2A",
+              letterSpacing: "-.01em",
+            }}
+          >
             Where PathPalz came from
           </div>
         </div>
 
-        <div data-reveal="" style={{ display: "flex", flexWrap: "wrap", border: "1px solid #E7E4DB", borderRadius: "14px", overflow: "hidden", maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}>
-          <div style={{ flex: "2 1 340px", padding: "26px", background: "#FBFAF6" }}>
-            <div style={{ font: "600 15px 'IBM Plex Sans',sans-serif", color: "#2C2C2A", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            border: "1px solid #E7E4DB",
+            borderRadius: "14px",
+            overflow: "hidden",
+            maxWidth: SECTION_MAX_WIDTH,
+            marginInline: "auto",
+          }}
+        >
+          <div
+            style={{
+              flex: "2 1 340px",
+              padding: "26px",
+              background: "#FBFAF6",
+            }}
+          >
+            <div
+              style={{
+                font: "600 15px 'IBM Plex Sans',sans-serif",
+                color: "#2C2C2A",
+                marginBottom: "10px",
+              }}
+            >
               The problem we kept seeing
             </div>
-            <div style={{ fontSize: "14.5px", color: "#5F5E5A", lineHeight: 1.75, marginBottom: "16px" }}>
+            <div
+              style={{
+                fontSize: "14.5px",
+                color: "#5F5E5A",
+                lineHeight: 1.75,
+                marginBottom: "16px",
+              }}
+            >
               Bootcamps that were too expensive. YouTube tutorials that went
               nowhere. LinkedIn posts from people who had been &quot;learning to
               code for two years&quot; and had nothing to show for it. Online
@@ -587,33 +789,107 @@ export default function AboutClient() {
               that was widening while the tools to close it were sitting unused
               because nobody had built the right structure around them.
             </div>
-            <div style={{ fontSize: "14.5px", color: "#5F5E5A", lineHeight: 1.75 }}>
+            <div
+              style={{ fontSize: "14.5px", color: "#5F5E5A", lineHeight: 1.75 }}
+            >
               So we built that structure. Live cohorts. Peer partners.
-              Accountability managers. Real deadlines. Real projects. A subdomain
-              that belongs to you when you graduate. And a pathway — for the best
-              graduates — into the company that trained them.
+              Accountability managers. Real deadlines. Real projects. A
+              subdomain that belongs to you when you graduate. And a pathway —
+              for the best graduates — into the company that trained them.
             </div>
           </div>
-          <div style={{ flex: "1 1 220px", background: "#042C53", padding: "24px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <div style={{ font: "600 11.5px 'IBM Plex Mono',monospace", color: "#85B7EB", letterSpacing: ".08em", textTransform: "uppercase", marginBottom: "14px" }}>
+          <div
+            style={{
+              flex: "1 1 220px",
+              background: "#042C53",
+              padding: "24px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+            }}
+          >
+            <div
+              style={{
+                font: "600 11.5px 'IBM Plex Mono',monospace",
+                color: "#85B7EB",
+                letterSpacing: ".08em",
+                textTransform: "uppercase",
+                marginBottom: "14px",
+              }}
+            >
               Operating in
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-              <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#5FA8E8" }} />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                marginBottom: "12px",
+              }}
+            >
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: "#5FA8E8",
+                }}
+              />
               <div>
-                <div style={{ font: "600 15px 'IBM Plex Sans',sans-serif", color: "#fff" }}>United Kingdom</div>
-                <div style={{ fontSize: "12.5px", color: "#85B7EB" }}>Training and software</div>
+                <div
+                  style={{
+                    font: "600 15px 'IBM Plex Sans',sans-serif",
+                    color: "#fff",
+                  }}
+                >
+                  United Kingdom
+                </div>
+                <div style={{ fontSize: "12.5px", color: "#85B7EB" }}>
+                  Training and software
+                </div>
               </div>
             </div>
-            <div style={{ width: "100%", height: "1px", background: "#0C3057", margin: "6px 0 12px" }} />
+            <div
+              style={{
+                width: "100%",
+                height: "1px",
+                background: "#0C3057",
+                margin: "6px 0 12px",
+              }}
+            />
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#4FB79A" }} />
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: "#4FB79A",
+                }}
+              />
               <div>
-                <div style={{ font: "600 15px 'IBM Plex Sans',sans-serif", color: "#fff" }}>Nigeria</div>
-                <div style={{ fontSize: "12.5px", color: "#85B7EB" }}>Training and software</div>
+                <div
+                  style={{
+                    font: "600 15px 'IBM Plex Sans',sans-serif",
+                    color: "#fff",
+                  }}
+                >
+                  Nigeria
+                </div>
+                <div style={{ fontSize: "12.5px", color: "#85B7EB" }}>
+                  Training and software
+                </div>
               </div>
             </div>
-            <div style={{ marginTop: "18px", paddingTop: "14px", borderTop: "1px solid #0C3057", fontSize: "12.5px", color: "#85B7EB", lineHeight: 1.6 }}>
+            <div
+              style={{
+                marginTop: "18px",
+                paddingTop: "14px",
+                borderTop: "1px solid #0C3057",
+                fontSize: "12.5px",
+                color: "#85B7EB",
+                lineHeight: 1.6,
+              }}
+            >
               Built for the UK. Built for Nigeria. Built for anyone in both
               countries who is serious about building a tech career.
             </div>
@@ -632,11 +908,35 @@ export default function AboutClient() {
           borderBottom: "1px solid #E7E4DB",
         }}
       >
-        <div data-reveal="" style={{ textAlign: "center", maxWidth: "620px", margin: "0 auto 24px" }}>
-          <div style={{ font: "500 12.5px 'IBM Plex Mono',monospace", letterSpacing: ".1em", color: "#8A8981", textTransform: "uppercase", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            textAlign: "center",
+            maxWidth: "620px",
+            margin: "0 auto 24px",
+          }}
+        >
+          <div
+            style={{
+              font: "500 12.5px 'IBM Plex Mono',monospace",
+              letterSpacing: ".1em",
+              color: "#8A8981",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
             // Geographic presence
           </div>
-          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(22px,3vw,29px)", color: "#2C2C2A", letterSpacing: "-.01em", marginBottom: "8px" }}>
+          <div
+            style={{
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 600,
+              fontSize: "clamp(22px,3vw,29px)",
+              color: "#2C2C2A",
+              letterSpacing: "-.01em",
+              marginBottom: "8px",
+            }}
+          >
             Two countries, one standard
           </div>
           <div style={{ fontSize: "16px", color: "#5F5E5A", lineHeight: 1.6 }}>
@@ -645,7 +945,15 @@ export default function AboutClient() {
             location.
           </div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "16px", maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))",
+            gap: "16px",
+            maxWidth: SECTION_MAX_WIDTH,
+            marginInline: "auto",
+          }}
+        >
           {COUNTRIES.map((country, i) => (
             <div
               key={country.code}
@@ -657,7 +965,8 @@ export default function AboutClient() {
                 border: "1px solid #E7E4DB",
                 borderRadius: "16px",
                 overflow: "hidden",
-                transition: "transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s",
+                transition:
+                  "transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s",
               }}
             >
               <div style={{ padding: "22px 22px 16px" }}>
@@ -677,14 +986,37 @@ export default function AboutClient() {
                 >
                   {country.code}
                 </span>
-                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "18px", color: "#042C53", marginBottom: "6px" }}>
+                <div
+                  style={{
+                    fontFamily: "'Space Grotesk',sans-serif",
+                    fontWeight: 600,
+                    fontSize: "18px",
+                    color: "#042C53",
+                    marginBottom: "6px",
+                  }}
+                >
                   {country.title}
                 </div>
-                <div style={{ fontSize: "14.5px", color: "#5F5E5A", lineHeight: 1.65 }}>
+                <div
+                  style={{
+                    fontSize: "14.5px",
+                    color: "#5F5E5A",
+                    lineHeight: 1.65,
+                  }}
+                >
                   {country.body}
                 </div>
               </div>
-              <div style={{ padding: "12px 22px", borderTop: "1px solid #E7E4DB", background: "#FBFAF6", display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              <div
+                style={{
+                  padding: "12px 22px",
+                  borderTop: "1px solid #E7E4DB",
+                  background: "#FBFAF6",
+                  display: "flex",
+                  gap: "6px",
+                  flexWrap: "wrap",
+                }}
+              >
                 {country.tags.map((tag) => (
                   <span
                     key={tag}
@@ -716,11 +1048,35 @@ export default function AboutClient() {
           borderBottom: "1px solid #E7E4DB",
         }}
       >
-        <div data-reveal="" style={{ textAlign: "center", maxWidth: "620px", margin: "0 auto 24px" }}>
-          <div style={{ font: "500 12.5px 'IBM Plex Mono',monospace", letterSpacing: ".1em", color: "#8A8981", textTransform: "uppercase", marginBottom: "10px" }}>
+        <div
+          data-reveal=""
+          style={{
+            textAlign: "center",
+            maxWidth: "620px",
+            margin: "0 auto 24px",
+          }}
+        >
+          <div
+            style={{
+              font: "500 12.5px 'IBM Plex Mono',monospace",
+              letterSpacing: ".1em",
+              color: "#8A8981",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+            }}
+          >
             // What we stand for
           </div>
-          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(22px,3vw,29px)", color: "#2C2C2A", letterSpacing: "-.01em", marginBottom: "8px" }}>
+          <div
+            style={{
+              fontFamily: "'Space Grotesk',sans-serif",
+              fontWeight: 600,
+              fontSize: "clamp(22px,3vw,29px)",
+              color: "#2C2C2A",
+              letterSpacing: "-.01em",
+              marginBottom: "8px",
+            }}
+          >
             Four values. All operational.
           </div>
           <div style={{ fontSize: "16px", color: "#5F5E5A", lineHeight: 1.6 }}>
@@ -728,10 +1084,31 @@ export default function AboutClient() {
             for how PathPalz is run.
           </div>
         </div>
-        <div data-reveal="" style={{ maxWidth: "820px", margin: "0 auto", borderTop: "1px solid #E7E4DB" }} />
-        <div style={{ maxWidth: "820px", margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: "24px 40px", paddingTop: "28px" }}>
+        <div
+          data-reveal=""
+          style={{
+            maxWidth: "820px",
+            margin: "0 auto",
+            borderTop: "1px solid #E7E4DB",
+          }}
+        />
+        <div
+          style={{
+            maxWidth: "820px",
+            margin: "0 auto",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))",
+            gap: "24px 40px",
+            paddingTop: "28px",
+          }}
+        >
           {VALUES.map((value, i) => (
-            <div key={value.title} data-reveal="" data-reveal-delay={(i * 0.08).toFixed(2)} style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}>
+            <div
+              key={value.title}
+              data-reveal=""
+              data-reveal-delay={(i * 0.08).toFixed(2)}
+              style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}
+            >
               <span
                 style={{
                   width: "34px",
@@ -750,10 +1127,24 @@ export default function AboutClient() {
                 {value.icon}
               </span>
               <div>
-                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "17px", color: "#042C53", marginBottom: "4px" }}>
+                <div
+                  style={{
+                    fontFamily: "'Space Grotesk',sans-serif",
+                    fontWeight: 600,
+                    fontSize: "17px",
+                    color: "#042C53",
+                    marginBottom: "4px",
+                  }}
+                >
                   {value.title}
                 </div>
-                <div style={{ fontSize: "14px", color: "#5F5E5A", lineHeight: 1.6 }}>
+                <div
+                  style={{
+                    fontSize: "14px",
+                    color: "#5F5E5A",
+                    lineHeight: 1.6,
+                  }}
+                >
                   {value.body}
                 </div>
               </div>
@@ -763,25 +1154,56 @@ export default function AboutClient() {
       </div>
 
       {/* CTA banner */}
-      <div style={{ background: "#185FA5", padding: "clamp(30px,4vw,48px) clamp(20px,4vw,52px)", position: "relative", overflow: "hidden" }}>
+      <div
+        style={{
+          background: "#185FA5",
+          padding: "clamp(30px,4vw,48px) clamp(20px,4vw,52px)",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
         <div
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: "radial-gradient(rgba(255,255,255,.28) 1px, transparent 1px)",
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,.28) 1px, transparent 1px)",
             backgroundSize: "22px 22px",
             opacity: 0.14,
             pointerEvents: "none",
           }}
         />
-        <div data-reveal="" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "20px", flexWrap: "wrap", maxWidth: SECTION_MAX_WIDTH, marginInline: "auto" }}>
+        <div
+          data-reveal=""
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "20px",
+            flexWrap: "wrap",
+            maxWidth: SECTION_MAX_WIDTH,
+            marginInline: "auto",
+          }}
+        >
           <div>
-            <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, fontSize: "clamp(21px,2.8vw,27px)", color: "#fff", marginBottom: "6px", letterSpacing: "-.01em" }}>
+            <div
+              style={{
+                fontFamily: "'Space Grotesk',sans-serif",
+                fontWeight: 600,
+                fontSize: "clamp(21px,2.8vw,27px)",
+                color: "#fff",
+                marginBottom: "6px",
+                letterSpacing: "-.01em",
+              }}
+            >
               Ready to be part of what PathPalz is building?
             </div>
-            <div style={{ fontSize: "14.5px", color: "#DCEAF9", lineHeight: 1.5 }}>
-              August 2025 cohort — 30 seats. Two tracks open now. Enrolment closes
-              28 July.
+            <div
+              style={{ fontSize: "14.5px", color: "#DCEAF9", lineHeight: 1.5 }}
+            >
+              August 2025 cohort — 30 seats. Two tracks open now. Enrolment
+              closes 28 July.
             </div>
           </div>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>

@@ -3,8 +3,14 @@
 import Link from "next/link";
 import { SECTION_MAX_WIDTH } from "@/utils/layout";
 import { useGetTracks } from "@/query/training/tracks";
+import { SOCIAL_LINKS } from "@/constants/socials";
 
-const COLUMNS = [
+interface IFooterColumn {
+  heading: string;
+  links: { label: string; href: string; external?: boolean }[];
+}
+
+const COLUMNS: IFooterColumn[] = [
   {
     heading: "Company",
     links: [
@@ -23,12 +29,20 @@ const COLUMNS = [
       { label: "Discount Policy", href: "/privacy" },
     ],
   },
+  {
+    heading: "Socials",
+    links: SOCIAL_LINKS.map((social) => ({
+      label: social.name,
+      href: social.link,
+      external: true,
+    })),
+  },
 ];
 
 export default function SiteFooter() {
   const { data: tracks } = useGetTracks();
 
-  const trainingColumn = {
+  const trainingColumn: IFooterColumn = {
     heading: "Training",
     links: tracks?.length
       ? tracks.map((track) => ({
@@ -93,6 +107,8 @@ export default function SiteFooter() {
                 <Link
                   key={link.label}
                   href={link.href}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener noreferrer" : undefined}
                   className="hover:text-white transition-colors duration-150"
                   style={{
                     fontSize: "14px",

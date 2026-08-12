@@ -6,6 +6,7 @@ import {
   IInstructorGetProgressRequest,
   IGetAttendanceByModule,
   IAssignmentAnalytics,
+  IInstructorProfileResponse,
 } from "@/types/training/instructor";
 import { trainingClient } from "../../api";
 
@@ -96,7 +97,25 @@ export const getSubTypeModules = async ({
   return response.data;
 };
 
-export const getAssignmentAnalytics = async (): Promise<IAssignmentAnalytics> => {
-  const response = await trainingClient.get(`/instructor/assignments/analytics`);
+export const getAssignmentAnalytics =
+  async (): Promise<IAssignmentAnalytics> => {
+    const response = await trainingClient.get(
+      `/instructor/assignments/analytics`,
+    );
+    return response.data;
+  };
+
+export const getInstructorProfile =
+  async (): Promise<IInstructorProfileResponse> => {
+    const response = await trainingClient.get(`/instructor/profile`);
+    return response.data;
+  };
+
+export const updateInstructorProfile = async (data: {
+  description: string;
+  is_published: boolean;
+  social_media_link: string;
+}) => {
+  const response = await trainingClient.patch(`/instructor/profile`, data);
   return response.data;
 };

@@ -93,7 +93,7 @@ export function HeroSection({
                 flexShrink: 0,
               }}
             />
-            PathPalz · August 2025 cohort
+            PathPalz · August 2026 cohort
           </div>
 
           <h1

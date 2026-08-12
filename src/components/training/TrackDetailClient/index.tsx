@@ -36,6 +36,7 @@ export default function TrackDetailClient() {
     "enter",
   );
   const [discountCode, setDiscountCode] = useState("");
+  const [referralEmail, setReferralEmail] = useState("");
 
   const [guestData, setGuestData] = useState({
     fullName: "",
@@ -243,6 +244,7 @@ export default function TrackDetailClient() {
     if (user) {
       setDiscountView("enter");
       setDiscountCode("");
+      setReferralEmail("");
       setIsDiscountModalOpen(true);
     } else {
       setIsGuestModalOpen(true);
@@ -264,6 +266,7 @@ export default function TrackDetailClient() {
     setIsGuestModalOpen(false);
     setDiscountView("enter");
     setDiscountCode("");
+    setReferralEmail("");
     setIsDiscountModalOpen(true);
   };
 
@@ -273,7 +276,15 @@ export default function TrackDetailClient() {
     } track before enrolling.`,
   )}`;
 
+  // Referral is optional, but a typo'd address would silently drop the credit,
+  // so anything typed has to look like an email before we move on.
+  const trimmedReferralEmail = referralEmail.trim();
+  const isReferralEmailValid =
+    !trimmedReferralEmail ||
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedReferralEmail);
+
   const handleDiscountContinue = () => {
+    if (!isReferralEmailValid) return;
     setIsDiscountModalOpen(false);
     setIsPaymentModalOpen(true);
   };
@@ -288,6 +299,9 @@ export default function TrackDetailClient() {
         gateway,
         priceType: country.code === "NG" ? "price_ngn" : "price_gbp",
         ...(discountCode.trim() ? { discount_code: discountCode.trim() } : {}),
+        ...(trimmedReferralEmail
+          ? { referral_email: trimmedReferralEmail }
+          : {}),
         ...(!user
           ? {
               email: guestData.email,
@@ -1314,6 +1328,60 @@ export default function TrackDetailClient() {
                       </div>
                     </div>
                   )}
+
+                  {/* Referral — optional, passed straight to checkout */}
+                  <div
+                    style={{
+                      borderTop: "1px solid #EDEBE3",
+                      paddingTop: "14px",
+                      marginTop: "4px",
+                    }}
+                  >
+                    <label
+                      htmlFor="referral-email"
+                      style={{
+                        font: "600 13.5px 'IBM Plex Sans',sans-serif",
+                        color: "#5F5E5A",
+                        marginBottom: "6px",
+                        display: "block",
+                      }}
+                    >
+                      Referral email{" "}
+                      <span style={{ fontWeight: 400, color: "#8A8981" }}>
+                        (optional)
+                      </span>
+                    </label>
+                    <input
+                      id="referral-email"
+                      type="email"
+                      placeholder="friend@example.com"
+                      value={referralEmail}
+                      onChange={(e) => setReferralEmail(e.target.value)}
+                      style={{
+                        width: "100%",
+                        font: "400 14.5px 'IBM Plex Sans',sans-serif",
+                        padding: "10px 12px",
+                        borderRadius: "9px",
+                        border: `1px solid ${
+                          isReferralEmailValid ? "#D3D1C7" : "#D9534F"
+                        }`,
+                        background: "#fff",
+                        color: "#2C2C2A",
+                      }}
+                    />
+                    <div
+                      style={{
+                        fontSize: "12.5px",
+                        color: isReferralEmailValid ? "#8A8981" : "#D9534F",
+                        lineHeight: 1.45,
+                        marginTop: "6px",
+                      }}
+                    >
+                      {isReferralEmailValid
+                        ? "Were you referred by someone? Enter their email."
+                        : "Enter a valid email address, or leave this blank."}
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div
@@ -1365,12 +1433,14 @@ export default function TrackDetailClient() {
               ) : (
                 <button
                   onClick={handleDiscountContinue}
+                  disabled={!isReferralEmailValid}
                   style={{
                     font: "500 13.5px 'IBM Plex Sans',sans-serif",
                     color: "#8A8981",
                     background: "none",
                     border: "none",
-                    cursor: "pointer",
+                    cursor: isReferralEmailValid ? "pointer" : "not-allowed",
+                    opacity: isReferralEmailValid ? 1 : 0.5,
                     padding: "9px",
                   }}
                 >
@@ -1380,6 +1450,7 @@ export default function TrackDetailClient() {
               {discountView === "enter" && (
                 <button
                   onClick={handleDiscountContinue}
+                  disabled={!isReferralEmailValid}
                   style={{
                     flex: "1 1 auto",
                     font: "600 14.5px 'IBM Plex Sans',sans-serif",
@@ -1388,7 +1459,8 @@ export default function TrackDetailClient() {
                     padding: "11px 14px",
                     borderRadius: "9px",
                     border: "none",
-                    cursor: "pointer",
+                    cursor: isReferralEmailValid ? "pointer" : "not-allowed",
+                    opacity: isReferralEmailValid ? 1 : 0.5,
                     transition: "background .15s",
                   }}
                 >

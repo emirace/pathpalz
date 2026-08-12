@@ -11,6 +11,8 @@ import {
   getTypeModules,
   getSubTypeModules,
   getAssignmentAnalytics,
+  updateInstructorProfile,
+  getInstructorProfile,
 } from "@/services/training/instructor";
 import { IInstructorProgressRequest } from "@/types/training/instructor";
 
@@ -109,5 +111,24 @@ export const useGetAssignmentAnalytics = () => {
     queryKey: ["assignment-analytics"],
     queryFn: getAssignmentAnalytics,
     select: (response) => response.data,
+  });
+};
+
+export const useGetInstructorProfile = (enabled = true) => {
+  return useQuery({
+    queryKey: ["instructor-profile"],
+    queryFn: getInstructorProfile,
+    enabled,
+    select: (response) => response.data,
+  });
+};
+
+export const useUpdateInstructor = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateInstructorProfile,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["instructor-profile"] });
+    },
   });
 };
