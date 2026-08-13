@@ -8,6 +8,9 @@ import SyllabusModal from "./SyllabusModal";
 import { useSetting } from "@/states/setting";
 import { getCurrencySymbol } from "@/utils/currency";
 
+/** Sub-tracks that should not be shown publicly. */
+const HIDDEN_SUB_TYPE_IDS = [20, 22, 23];
+
 interface SpecializedTracksProps {
   trackId: string;
   onApply: (type: "training_track" | "type" | "sub_type", id: number) => void;
@@ -179,7 +182,9 @@ export default function SpecializedTracks({
   const { data: subTypesRes, isLoading: loadingSubTypes } = useGetTypeSubTypes({
     type_id: String(specializedType?.id || ""),
   });
-  const subTypes = subTypesRes?.data || [];
+  const subTypes = (subTypesRes?.data || []).filter(
+    (subType: ISubType) => !HIDDEN_SUB_TYPE_IDS.includes(subType.id),
+  );
 
   if (loadingTypes || (specializedType && loadingSubTypes)) {
     return <SpecializedTracksSkeleton />;
@@ -246,7 +251,13 @@ export default function SpecializedTracks({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))",
+          // Cap the track width when there are only a couple of cards so a lone
+          // card doesn't stretch across the whole row; justifyContent then
+          // places the short row (centered in the band, left-aligned inline).
+          gridTemplateColumns: `repeat(auto-fit,minmax(260px,${
+            subTypes.length < 3 ? "420px" : "1fr"
+          }))`,
+          justifyContent: isInline ? "start" : "center",
           gap: "14px",
           maxWidth: isInline ? "none" : "960px",
           margin: isInline ? 0 : "0 auto",
